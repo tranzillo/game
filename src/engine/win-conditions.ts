@@ -19,6 +19,7 @@
 // Phase L when boss content lands. The `isBossLocation` placeholder here returns false for v1.
 
 import { positionsOf } from "./profile.ts";
+import { resetLeftPlayState } from "./piles.ts";
 import { isLocationABoss } from "./overworld.ts";
 import type { CardInstance, EncounterOutcome, GameState, InstId, Side } from "./types.ts";
 
@@ -107,6 +108,7 @@ export function discardOneClearedCommit(state: GameState, loc: string, id: InstI
   // Detach equipment bookkeeping — these cards aren't "leaving play" in the deathwish sense.
   card.equipment = [];
   if (card.attachedTo != null) delete card.attachedTo;
+  resetLeftPlayState(card);
   if (!state.currentEncounter.playerSide.discard.includes(id)) {
     state.currentEncounter.playerSide.discard.push(id);
   }

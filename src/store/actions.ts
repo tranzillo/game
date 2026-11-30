@@ -28,6 +28,15 @@ import {
 import { evaluateCost } from "../engine/costs.ts";
 import { cancelMove, commitMove, destinationIsPendingMove } from "../engine/movement.ts";
 import { shuffleDeck } from "../engine/piles.ts";
+import { canCommitEquipment, equipHostsAt } from "../engine/equipment-commit.ts";
+import { findCardLocation } from "../engine/presence.ts";
+import { maybeAutoAdvance } from "./orchestrator.ts";
+import {
+  ENEMY_RUN_DECK,
+  getStarterDeck,
+  playableDefKeys,
+  type StarterDeckId,
+} from "../data/starter-decks.ts";
 
 // ---------- Selection (UI-local state inside engine.encounter for convenience) ----------
 //
@@ -104,25 +113,11 @@ export function actionCancelMove(opts: { instId: InstId; loc: string }): void {
  * First encounter resolves at N1. After clearing, player travels to N1; next encounter at N2.
  * After clearing N2, player travels to N2; next encounter is N3 (boss) + N4 (neutral) together.
  */
-export function actionStartRun(): void {
+export function actionStartRun(deckId: StarterDeckId = "red"): void {
   cancelAll();
 
   const state = getEngineState();
-  // Reset all encounter / run state.
-  state.cards = {};
-  state.trash = [];
-  state.currentEncounter = null;
-  state.runOver = null;
-  state.runDeck = [];
-  state.runDurability = 20;
-  state.enemyDurability = 20; // run-scoped enemy summoner Durability (DECISIONS 2026-06-13)
-  state.aiRunDeck = []; // run-scoped enemy summoner deck
-  // The timeline (and thus the Past) is run-scoped (DECISIONS 2026-06-13): a fresh run starts
-  // with an empty timeline, chip-id source reset, and encounter counter reset.
-  state.timeline = [];
-  state.nextChipId = 1;
-  state.nextResolveSeq = 1;
-  state.encounterCount = 0;
+  resetRunState(state);
 
   // Author the world map as a tiered grid per §34: y = tier (boss at top, start at bottom per
   // §2's spatial consistency), x = column. Edges connect adjacent tiers only — forward-only
@@ -223,19 +218,15 @@ export function actionStartRun(): void {
   }
   state.world.pawnAt = "N0";
 
-  // The full run deck — Phase M.1-M.3 ported Red + Green cards + slice scaffolding content.
-  // The hand starts EMPTY per the prototype: turn 1's draw phase deals the opening hand (up to
-  // 5 + Insight). Equipment (r2, r11) stays out — no equipment-commit UI yet.
-  const deckDefKeys = [
-    "r1", "r1", "r3", "r3", "r5", "r7", "r8", "r9", "r10", "r12", "r13", "r14",
-    "g3", "g4", "g6", "g8",
-    "spark", "spark", "watcher",
-  ];
+  // The player's run deck is the chosen starter (deck-selection menu) — its built cards only;
+  // unbuilt entries are listed in the menu but left out (starter-decks.ts). The hand starts
+  // EMPTY per the prototype: turn 1's draw phase deals the opening hand (up to 5 + Insight).
+  const deckDefKeys = playableDefKeys(getStarterDeck(deckId));
 
-  // Seed the AI summoner's run-deck once (same list as the player for now — the player doesn't
-  // choose a color yet, so the AI mirrors it; custom AI decks are later content). aiDeck-origin
-  // so presence/clearing checks classify these as enemy cards.
-  for (const k of deckDefKeys) {
+  // Seed the AI summoner's run-deck once. It's a fixed placeholder enemy deck, independent of
+  // the player's pick, until AI decks are designed. aiDeck-origin so presence/clearing checks
+  // classify these as enemy cards.
+  for (const k of ENEMY_RUN_DECK) {
     state.aiRunDeck.push(createCardInstance(state, k, "aiDeck"));
   }
 
@@ -256,6 +247,41 @@ export function actionStartRun(): void {
   selectedCardId = null;
   selectedMoveCreatureId = null;
   notifyStateChanged();
+  maybeAutoAdvance(); // the encounter opens at upkeep (empty hand)
+}
+
+/**
+ * Leave the current run (or the run-over screen) and go back to the deck-selection menu. The
+ * menu shows whenever the world has no nodes.
+ */
+export function actionReturnToDeckSelect(): void {
+  cancelAll();
+  const state = getEngineState();
+  resetRunState(state);
+  state.world.nodes = [];
+  state.world.edges = [];
+  state.world.nodeState = {};
+  selectedCardId = null;
+  selectedMoveCreatureId = null;
+  notifyStateChanged();
+}
+
+/** Reset all encounter / run state (shared by run start and the return to the deck menu). */
+function resetRunState(state: GameState): void {
+  state.cards = {};
+  state.trash = [];
+  state.currentEncounter = null;
+  state.runOver = null;
+  state.runDeck = [];
+  state.runDurability = 20;
+  state.enemyDurability = 20; // run-scoped enemy summoner Durability (DECISIONS 2026-06-13)
+  state.aiRunDeck = []; // run-scoped enemy summoner deck
+  // The timeline (and thus the Past) is run-scoped (DECISIONS 2026-06-13): a fresh run starts
+  // with an empty timeline, chip-id source reset, and encounter counter reset.
+  state.timeline = [];
+  state.nextChipId = 1;
+  state.nextResolveSeq = 1;
+  state.encounterCount = 0;
 }
 
 /**
@@ -328,9 +354,16 @@ export function isCardPlayable(state: GameState, card: CardInstance): boolean {
   const enc = state.currentEncounter;
   if (!enc) return false;
   const def = getCardDef(card.defKey);
+  if (def.type === "equipment") {
+    if (!enc.playerSide.hand.includes(card.instId)) return false;
+    return enc.locationNodeIds.some((loc) =>
+      equipHostsAt(state, "player", loc).some((host) =>
+        canCommitEquipment(state, card, "player", host, loc),
+      ),
+    );
+  }
   const kind: SlotKind =
     def.type === "creature" ? "creature" : def.type === "structure" ? "structure" : "action";
-  if (def.type === "equipment") return false; // no equipment-commit flow yet
   for (const loc of enc.locationNodeIds) {
     const ns = state.world.nodeState[loc];
     if (!ns) continue;
@@ -425,6 +458,70 @@ export function actionCancelPending(opts: {
   return true;
 }
 
+// ---------- Equipment (host targeting) ----------
+//
+// Equipment has no slot: the player selects it in hand, then clicks a face-up creature on their
+// side to designate the host (§29). It sits in pending.equipment (keyed by host) until the play
+// window closes, then commits face-down and attaches at its flip.
+
+/** The location a creature in play is at, or null. */
+function locOfCreatureInPlay(state: GameState, host: CardInstance): string | null {
+  const where = findCardLocation(state, host.instId);
+  return where && where.container === "slot" && where.kind === "creature" ? where.loc : null;
+}
+
+/** Can the selected hand card (equipment) be committed onto this host right now? */
+export function canEquipSelectedTo(state: GameState, hostInstId: InstId): boolean {
+  const enc = state.currentEncounter;
+  if (!enc || selectedCardId == null) return false;
+  const equip = state.cards[selectedCardId];
+  const host = state.cards[hostInstId];
+  if (!equip || !host) return false;
+  if (!enc.playerSide.hand.includes(equip.instId)) return false;
+  const loc = locOfCreatureInPlay(state, host);
+  if (loc == null) return false;
+  return canCommitEquipment(state, equip, "player", host, loc);
+}
+
+/** Commit the selected equipment (pending) onto a host. Returns true on success. */
+export function actionEquipSelectedCard(hostInstId: InstId): boolean {
+  const state = getEngineState();
+  const enc = state.currentEncounter;
+  if (!enc || selectedCardId == null) return false;
+  if (!canEquipSelectedTo(state, hostInstId)) return false;
+  const equip = state.cards[selectedCardId]!;
+  const loc = locOfCreatureInPlay(state, state.cards[hostInstId]!)!;
+  const locData = enc.locationData[loc];
+  if (!locData) return false;
+
+  const list = locData.pending.equipment[hostInstId] ?? [];
+  list.push(equip.instId);
+  locData.pending.equipment[hostInstId] = list;
+
+  const handIdx = enc.playerSide.hand.indexOf(equip.instId);
+  if (handIdx !== -1) enc.playerSide.hand.splice(handIdx, 1);
+  selectedCardId = null;
+  notifyStateChanged();
+  return true;
+}
+
+/** Cancel a pending equipment commit — the card returns to hand. */
+export function actionCancelPendingEquipment(equipInstId: InstId): boolean {
+  const state = getEngineState();
+  const enc = state.currentEncounter;
+  if (!enc) return false;
+  const where = findCardLocation(state, equipInstId);
+  if (!where || where.container !== "pendingEquipment") return false;
+  const list = enc.locationData[where.loc]?.pending.equipment[where.hostInstId];
+  if (!list) return false;
+  const idx = list.indexOf(equipInstId);
+  if (idx !== -1) list.splice(idx, 1);
+  if (list.length === 0) delete enc.locationData[where.loc]!.pending.equipment[where.hostInstId];
+  enc.playerSide.hand.push(equipInstId);
+  notifyStateChanged();
+  return true;
+}
+
 // ---------- Travel between encounters ----------
 
 /**
@@ -465,6 +562,7 @@ export function actionTravelTo(nodeId: string): boolean {
   selectedCardId = null;
   selectedMoveCreatureId = null;
   notifyStateChanged();
+  maybeAutoAdvance(); // the encounter opens at upkeep (empty hand)
   return true;
 }
 

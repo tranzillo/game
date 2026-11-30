@@ -860,6 +860,29 @@ When equipment is committed pending, it carries a reference to its intended host
 
 Durability is a separately printed value, not a stat. Only creatures (and possibly some structures by future content) have it.
 
+### Stat identities (2026-11-26)
+
+Goal: keep the stat identities unique. Each stat has a damage type, a phase (§28), and a negative-value outcome. **Damage types are flavor for now.** Bleed and poison are the two with their own mechanics. Resistance and weakness are not planned for now.
+
+| Stat | Damage type | Phase (time of day) | Below 0 |
+|---|---|---|---|
+| Force | fire, explosions (not magic) | combat — evening: physical confrontation | restores Durability instead of reducing it, never above max |
+| Tempo | bleed: precise application of physical wounds | main — midday: taking action, travelling, positioning, equipping | ensures going last in main and in combat. Normally bad, but strong for an effect that wants to "see" everything else that happened in the turn before acting |
+| Insight | water/ice magic (casting spells) | draw — morning: gathering resources and planning the turn | draw fewer cards |
+| Resolve | lightning: divine intervention through natural weather (prayer payoffs) | discard (cleanup) — midnight: staying vigilant in the darkness, not "resting" | tear up instead of discard, starting with the leftmost card in hand |
+| Spite | poison: slow, consistent, passive (damage tick on upkeep) | upkeep — daybreak: passive "at the start of the turn" triggers | same as Force: restores Durability, never above max |
+
+- **Spite's identity is passive: waiting, outlasting.** This is consistent with its combat role (thorns, below). Nothing about Spite changes.
+- **Bleed:** stacks last until the card leaves play. A creature whose max Durability is 0 dies. Two versions, undecided. Both work for flavor and game logic.
+  - **Lower max (try this first, simpler):** each stack lowers max Durability by 1.
+  - **Cap below max:** the printed max doesn't change. Stacks cap Durability below it, so Durability can't be restored above the cap. That would make overheal, and so Convert, impossible on a bleeding creature: bleed counters White.
+- **Poison:** each upkeep tick removes 1 Durability, then removes one poison stack. Stacking poison extends its duration, but it always deals 1 damage unless another card in play changes that.
+- **The verb follows the sign.** At 0 Force a creature does not attack. Positive Force attacks in combat. Negative Force also attacks, but the verb changes (working: **aid**): it restores Durability equal to the negative value instead of lowering it. Positive Spite is retaliation (thorns: damage when this creature is attacked in combat). Negative Spite is **forgiveness**: it restores Durability equal to the negative value to the attacker. Restoring never goes above max. **Attack and aid are different events.** Something that triggers on an attack does not trigger on an aid (the same applies to retaliation and forgiveness).
+- **Negative values count in location totals** (intended). A −1 Force creature lowers your Force here. Requirements can be printed as upper bounds, like a prayer that needs −1 or less Force here.
+- **Aid falls through to the summoner** when there's no defender, healing it. This is tentative. It's probably how certain decks win: overheal the enemy summoner by its max life in one turn and it concedes and lets you pass. This is Resolve's acquisition verb, **Convert** (overheal-to-switch-sides), applied to the enemy summoner. **Watch:** mixed positive/negative Force boards could get stuck damaging and healing each other with the board state no longer changing. Keep an eye on this when implementing.
+- **Negative Resolve** works exactly like positive Resolve, with a different effect. Positive Resolve keeps the leftmost N cards at discard; negative Resolve tears up the leftmost N instead. You arrange your hand, so you choose what gets torn up. Thinning your deck permanently is one of the strongest things you can do, but doing it every turn is dangerous and can eat important cards. If printed, keep it rare and attached to cards with very narrow effects.
+- **Inert** creatures can't have bleed or poison applied.
+
 ### Effective-stat read
 
 Reading a stat off a card-in-play is always on-demand, never cached. The function is `effectiveStat(card, side, loc, stat) → number`. Pure: same inputs, same output, no side effects.
@@ -869,7 +892,12 @@ Layered computation:
 2. Conditional buffs computed from current board state (Pit-Fighter alone, Challenger, Apprentice, Mana Rock — flag-on-def + reader logic, not data-driven).
 3. Scoped buffs recorded on the card.
 4. Equipment grants from attached equipment.
-5. Inert filter: cards with `inert: true` cannot gain Force/Tempo/Insight/Resolve/Spite from any source. Base stats stay; bonuses filtered out. Durability is not on the no-grow list — Inert cards can be healed.
+5. Inert: cards with `inert: true` have no stats — no stats are printed and Force/Tempo/Insight/Resolve/Spite read 0 — and cannot gain them from any source. An Inert creature also cannot use equipment, pilot vehicles, etc. (DECISIONS 2026-11-21), and cannot have bleed or poison applied (2026-11-26).
+   - **Inert is the first of a family of stat-limitation keywords** (2026-11-26). Planned:
+     - **Beast:** forbids Insight gain, equipping, piloting, …
+     - **Zombie:** can't have or gain Tempo, Insight or Resolve (Black, raised out of the graveyard).
+     - A few more.
+   - These are rules keywords, separate from tribal types. Briar Wolf's type is Wolf; Beast is a keyword in its rules text. Other cards can refer to either. Durability is not a stat — Inert cards have Durability and can be healed.
 
 Sleep zeros Force on the read (a sleeping creature has no Force contribution).
 
@@ -884,7 +912,7 @@ Anything not explicitly `permanent` reverts on leave-play.
 
 ### Per-location stat totals
 
-"Force at a location" is the sum of effective Force over creatures that pass the **combat-eligibility predicate**: face-up, not sleeping, not just-woke, positive effective Force, attack flags clean, and either front-row melee or back-row ranged with available ammo. The Force-total IS the combat damage available at the location. Sleeping ogres or back-row melee creatures contribute 0 to Force-at-the-location even though they're "on the side."
+"Force at a location" is the sum of effective Force over creatures that pass the **combat-eligibility predicate**: face-up, not sleeping, not just-woke, nonzero effective Force (positive attacks, negative aids — §26 *Stat identities*), attack flags clean, and either front-row melee or ranged with available ammo (ranged from any row; corrected 2026-11-29). The Force-total IS the combat damage available at the location. Sleeping ogres or back-row melee creatures contribute 0 to Force-at-the-location even though they're "on the side."
 
 For Tempo, Insight, and Spite at a location: sum the effective stat over all face-up creatures at the location, regardless of row. (Corrected 2026-06-12 — "creatures + structures" was drift; structures have no stats. Structure text-effects contribute via the location-text hook surface, additive to the creature sum.)
 
@@ -905,6 +933,8 @@ Spite is **retaliation damage triggered on melee combat damage only**.
 
 Spite does **not** trigger on ranged damage, action damage, or any other source. Melee combat only.
 
+Negative Spite triggers the same way, as **forgiveness**: the attacker's Durability is restored by the negative value, never above max (2026-11-26, §26 *Stat identities*).
+
 ### Comparative costs
 
 Cost requirements can be comparative against the opponent's stat presence at the same location:
@@ -912,6 +942,8 @@ Cost requirements can be comparative against the opponent's stat presence at the
 - "Less Resolve here than your opponent."
 - "Equal Insight."
 - Compounds: "more Force AND less Resolve than your opponent."
+
+Absolute requirements can also be upper bounds, since stat totals can go negative: e.g. "−1 or less Force here" (2026-11-26, §26 *Stat identities*).
 
 ### Single cost-check at cast
 
@@ -983,11 +1015,13 @@ Card text reads `card.markCount > 0` to filter targets. Effects that route a car
 
 ### Five phases in default order
 
-1. Upkeep
-2. Draw
-3. Main
-4. Combat
-5. Cleanup
+Each turn is one day. Each phase happens at a time of day and is tied to one stat (2026-11-26; see §26 *Stat identities*):
+
+1. Upkeep — daybreak — Spite (passive "at the start of the turn" triggers)
+2. Draw — morning — Insight (gathering resources and planning your moves for the turn)
+3. Main — midday — Tempo (taking action, travelling, positioning, equipping)
+4. Combat — evening — Force (physical confrontation)
+5. Cleanup (also called discard) — midnight — Resolve (staying vigilant in the darkness, not "resting")
 
 Each phase has the same structural shape:
 1. **Play window opens.** Both summoners play. Player has UI control; AI's commits happen synchronously during the player's advance.
@@ -995,7 +1029,9 @@ Each phase has the same structural shape:
 3. **Flip resolution.** Everything committed during this phase's play window flips up in Tempo order. Flip-up triggers fire; actions resolve; permanents enter play. Token spawning, mark-applying, all the per-card effects happen here.
 4. **The phase's substantive action runs.** Upkeep ticks. Draw happens. Combat resolves. Cleanup discards. Main has no further substantive action — for main, playing IS the substantive thing.
 
-Flip happens AFTER play window closes but BEFORE the phase's substantive action. So actions committed in combat flip and resolve their effects before combat begins resolving attacks; actions committed in draw flip before card draw; actions committed in cleanup flip before discard.
+Flip happens AFTER play window closes but BEFORE the phase's substantive action. So actions committed in combat flip and resolve their effects before combat begins resolving attacks; actions committed in cleanup flip before discard.
+
+No phase is an exception — the draw phase keeps this shape too (draw-first was tried and reverted, DECISIONS 2026-11-26). The play windows before main only hold cards you kept over from the previous turn, and keeping cards is what Resolve buys.
 
 ### Commit-window rules by card type
 
@@ -1047,7 +1083,7 @@ A card transitions through these states during an encounter:
 
 1. **In hand** — face-up to owner. Selectable. Playable to a legal slot.
 2. **Pending** — committed to a slot in the current phase's play window. Ghostly. The player can cancel and return to hand. AI commits never appear as pending — AI commits happen synchronously during the player's advance.
-3. **Committed face-down** — when the play window closes, pending cards become committed face-down. Inert (per unified face-down rule): no stat presence, no combat, no triggers, not targetable. A chip enters the future timeline.
+3. **Committed face-down** — when the play window closes, pending cards become committed face-down. Not in play (per unified face-down rule — not to be confused with the Inert keyword): no stat presence, no combat, no triggers, not targetable. A chip enters the future timeline.
 4. **Flipping up** — during flip queue, each face-down card flips face-up in Tempo order. Flip-up triggers fire; actions resolve immediately on flip; permanents enter play.
 5. **In play** (permanents) — face-up in slot. Contributes stats. Combat-eligible (creatures). Holds equipment (creatures/structures).
 6. **Resolved** (actions) — flipped up, effect fired, exited to destination pile.
@@ -1060,13 +1096,26 @@ Equipment commits in main only. At commit, the player designates a host (a face-
 
 If the host is gone at equipment flip-up (died, exiled), the equipment **fizzles to junkyard**. Equipment in play attaches to its host until the host leaves play; on host leave-play, the equipment detaches and goes to junkyard (or wherever location text routes it).
 
+**One piece of equipment per host** (2026-11-26). The cap counts equipment that is attached, committed face-down, or pending. A second piece reaching an occupied host at flip fizzles to the junkyard.
+
+**Equipment does not add Durability** (2026-11-26). This supersedes the 2026-11-21 Durability floor, which existed only for Wood Shield's +2 Durability. Wood Shield is deferred until a more intuitive design exists.
+
 ### Multi-slot cards
 
 A multi-slot card occupies multiple positions simultaneously. Same card reference appears at each position. Pending shows the card occupying all its footprint slots; cancel removes from all. Flips up in all slots at once; leaves all slots at once.
 
 ### Token spawning
 
-A token card spawned by an effect is created and placed face-down into a target slot. It gets a future chip. From there it follows standard rules. No special token lifecycle.
+A token card spawned by an effect is created and placed face-down into a target slot. It gets a future chip. From there it follows standard rules.
+
+Token lifecycle rules (DECISIONS 2026-11-21):
+- **Created token copies always go to the discard pile.** Any effect that creates a token card into a pile puts it in the discard. Tokens summoned onto the board go to the board.
+- **All tokens have requirements**, since tokens can be drawn into hand.
+- **Torn up = exiled** (to trash). A token is torn up when it leaves play or resolves, and **every token is torn up at encounter end**. "Torn up for any reason" is one trigger surface (Tome Golem).
+
+### Lingering actions (duration / delayed effects)
+
+An action with a duration ("until the end of turn") or a printed timing trigger ("at the beginning of your next turn") flips up and sits face-up in its action slot until the effect expires or the action actually resolves. Card text never says so — it's implied by the duration. The effect is continuous: it exists only while the card is in play. If the card is removed early, the effect stops (Stifle removed mid-turn → the actions it held flip at the next opportunity). Lingering actions are persistent actions (below).
 
 ### Persistent actions
 
@@ -1115,7 +1164,9 @@ For v1: the engine models location piles as first-class containers persisting ac
 ### Encounter-end pile resolution
 
 For each side with a summoner:
-- Shuffle deck + hand + discard + graveyard + junkyard + in-play creatures + in-play equipment into the side's deck.
+1. Shuffle deck + hand + discard + graveyard + junkyard + in-play creatures + in-play equipment into the side's deck.
+2. **Transcription window.** Effects that make a token permanent fire here (Academy: transcribe a random token you own into a real copy; transcribing destroys the token).
+3. **All tokens are torn up** (to trash).
 - Structures in play stay on the map.
 - Trash is excluded.
 
@@ -1157,9 +1208,9 @@ A creature is eligible to attack iff:
 - Face-up.
 - Not sleeping.
 - Did not just wake this phase.
-- Has positive effective Force.
+- Has nonzero effective Force. At 0 it does not attack. Positive attacks; negative aids (restores Durability, never above max). See §26 *Stat identities*.
 - Doesn't have skip-attack-this-turn set.
-- Position-pattern compatible: melee in front row; ranged in back row with available ammo.
+- Position-pattern compatible: melee in the front row; ranged from any row with available ammo. (Corrected 2026-11-29. The user: "never was there a rule that you can't make range attacks from the front.")
 
 This predicate matches "creature contributes to Force-at-location" — they're the same set per §26.
 
@@ -1193,7 +1244,7 @@ Per §26: Spite triggers on melee combat damage only. Per-card on defender; per-
 
 ### Ranged combat + ammo
 
-Ranged attackers fire from the back row using ammo from their side's per-location stockpile. Ammo persists across encounters as part of `world.nodeState`.
+Ranged attackers fire using ammo from their side's per-location stockpile. They are not limited to the back row (corrected 2026-11-29). Ammo persists across encounters as part of `world.nodeState`.
 
 - Ranged bypasses front-row blocking. Shoots over.
 - Ranged bypasses thorns. Not engaged in melee.
@@ -1213,7 +1264,7 @@ Movement is allowed in **main and combat** phases. One move per creature per tur
 
 ### Combat-trick actions
 
-Actions committed during the combat phase's play window flip and resolve before combat resolution begins. The player commits a Spark in combat → it fires before attacks.
+Actions committed during the combat phase's play window flip and resolve before combat resolution begins. The player commits an Ice Bolt (formerly Spark) in combat → it fires before attacks.
 
 ### Death sequence (two beats)
 
@@ -1302,7 +1353,7 @@ The player's summoner Durability is run-state. Carries from encounter to encount
 The Past, Present, and Future are three first-class targetable zones, not "one data log plus a visual stream." Each is queryable, each is a substrate cards can mechanically engage with. They differ in *how* they're queried but share that property.
 
 A card during an encounter has a temporal status:
-- **Future** — committed face-down. The card sits in its slot but is inert. A chip in the future bar represents it. Future chips are targetable by Suppress, Counter, peek/scry, and tempo-reorder effects.
+- **Future** — committed face-down. The card sits in its slot but is not in play. A chip in the future bar represents it. Future chips are targetable by Suppress, Counter, peek/scry, and tempo-reorder effects.
 - **Present** — the moment of flip-up. Chip is in the present zone. Card flips face-up; flip-up trigger fires; subscribers fire; downstream triggers cascade. Cards in play subscribe to Present events as a trigger surface.
 - **Past** — after flipping. Chip falls into the past column. Card is now face-up on the board (or, for an action, has resolved and exited). A Past entry is appended to the encounter-scoped log; Past entries are targetable by Copy / Recall / Erase.
 
@@ -1336,8 +1387,8 @@ Past entries are first-class targetable resources. Per Pillar 10:
 Never on-resolve player choice.
 
 Card archetypes targeting the Past:
-- **Copy** (cheap): add a token copy of a Past action to your discard.
-- **Recall** (premium): trigger a Past action directly, ignoring requirements. Reserved Blue keyword.
+- **Copy**: add a token copy of a Past card to your discard. Either side's cards; any card type unless the card says otherwise (Historian).
+- **Recall** (Blue action, 1 Insight): on flip-up, becomes a random Past action (weighted by entries) whose requirements you meet at that location at that moment, never Recall; its text applies as if it were the original card until Recall leaves play, then it is Recall again. The Past records the action it became — "Recall" never appears in the Past. Reaches the whole-run Past. (Supersedes the earlier "premium keyword, ignores requirements" framing — DECISIONS 2026-11-21.)
 - **Erase** (planned Black): remove a Past entry. Not in v1.
 
 ### The Present as a trigger surface
@@ -1467,6 +1518,8 @@ The post-encounter move is the run's progression beat. Persistent location state
 ### Control (terminology)
 
 The player **controls** locations they have previously traveled to. "Control" works in specific card-text context ("another junkyard you control" — not your junk pile, one you picked up); standalone it's too generic. "Supply line" stays as internal vocabulary. Player-language templating is a later pass. Sketch (wording open): "Swap a card in your graveyard with a card in any graveyard you control."
+
+**Connected** (working name for the supply-line concept, DECISIONS 2026-11-21): a structure is connected to the current encounter's locations if it sits on one of them, or on a node along your traveled path. Connection never breaks, but you can build at a location that ends up off your path. Each color's run-building structure keys off it (Academy, Training Grounds).
 
 ### Implementation re-ordering
 

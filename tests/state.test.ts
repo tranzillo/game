@@ -32,7 +32,6 @@ describe("freshSideState", () => {
     expect(s.deck).toEqual([]);
     expect(s.hand).toEqual([]);
     expect(s.durability).toBe(20);
-    expect(s.actionsThisTurn).toBe(0);
   });
 });
 

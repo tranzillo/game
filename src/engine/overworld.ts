@@ -149,9 +149,10 @@ export function startEncounterFromCurrentNode(state: GameState): EncounterState 
     enc.aiSide.durability = state.enemyDurability; // run-scoped: carry the summoner's HP in
     enc.aiSide.deck = [...state.aiRunDeck]; // run-scoped: carry the summoner's deck in
   }
-  // Encounter starts at the draw phase: deck shuffles fresh, the draw substantive deals the
-  // opening hand (5 + Insight). Upkeep is skipped until upkeep content exists (slice shortcut).
-  enc.phase = "draw";
+  // Encounter starts at upkeep (daybreak). The hand is empty, so upkeep's play window auto-
+  // advances (orchestrator maybeAutoAdvance); the draw phase then deals the opening hand
+  // (5 + Insight). The deck shuffles fresh below.
+  enc.phase = "upkeep";
   enc.subPhase = "start";
 
   state.currentEncounter = enc;

@@ -172,13 +172,13 @@ describe("startEncounterFromCurrentNode", () => {
     expect(enc!.encounterKind).toBe("neutral");
   });
 
-  it("starts the encounter at the draw phase (deck shuffles, opening hand deals via draw substantive)", () => {
+  it("starts the encounter at upkeep (daybreak — the draw phase then deals the opening hand)", () => {
     const state = makeMap();
     state.world.nodeState["N1"] = freshNodeState(defaultProfile());
     state.world.pawnAt = "N0";
 
     const enc = startEncounterFromCurrentNode(state);
-    expect(enc!.phase).toBe("draw");
+    expect(enc!.phase).toBe("upkeep");
     expect(enc!.subPhase).toBe("start");
   });
 

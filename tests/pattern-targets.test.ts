@@ -109,8 +109,9 @@ describe("patternTargets — unimplemented patterns", () => {
 describe("patternTargets — ranged", () => {
   it("targets the front creature in its column (same front-first rule as melee), not the back", () => {
     // Ranged targeting is IDENTICAL to melee: hit the space across in the attacker's column,
-    // front-first. The only ranged/melee difference is WHERE THE ATTACKER FIRES FROM (ranged may
-    // fire from the back row), which is a combat-eligibility concern, not a targeting one.
+    // front-first. The only ranged/melee difference is WHERE THE ATTACKER FIRES FROM (melee needs
+    // the front row; ranged fires from any row), which is a combat-eligibility concern, not a
+    // targeting one.
     registerCreatureDef("archer", { force: 2 });
     registerCreatureDef("foe");
     const state = makeSingleLocationState();

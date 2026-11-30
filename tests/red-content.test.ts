@@ -156,15 +156,14 @@ describe("r9 Ogre Challenger — provocationChallenger", () => {
     expect(effectiveStat(state, r9, "player", "L0", "force")).toBe(3);
   });
 
-  it("opposing creatures gain +1 Force from this card's challenger reverse-buff", () => {
+  it("does NOT buff opposing creatures (reverse-buff dropped 2026-11-21)", () => {
     const state = makeSingleLocationState();
     const r9 = getCard(state.cards, spawn(state, "r9"));
     const e = getCard(state.cards, spawn(state, "r1", "biome"));
     placeAt(state, "player", "L0", "creature", ["r0c0"], r9, false);
     placeAt(state, "ai", "L0", "creature", ["r0c0"], e, false);
 
-    // r1 base 1F + 1 from challenger reverse-buff = 2.
-    expect(effectiveStat(state, e, "ai", "L0", "force")).toBe(2);
+    expect(effectiveStat(state, e, "ai", "L0", "force")).toBe(1); // r1 base only
   });
 });
 

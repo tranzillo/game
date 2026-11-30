@@ -26,15 +26,16 @@ export function registerSliceContent(): void {
   if (registered) return;
   registered = true;
 
-  // spark: action. "Deal 1 damage here" — exercises the action commit window + universal
-  // damage fall-through (Pillar 10 random pick from creatures here; summoner fall-through if
-  // empty).
+  // spark: action, shown as "Ice Bolt" (renamed 2026-11-26: Insight damage is water/ice —
+  // REBUILD §26 Stat identities; defKey kept). "Deal 1 damage here" — exercises the action
+  // commit window + universal damage fall-through (Pillar 10 random pick from creatures here;
+  // summoner fall-through if empty).
   registerCardDef({
     defKey: "spark",
-    name: "Spark",
+    name: "Ice Bolt",
     type: "action",
-    text: "Deal 1 damage here.",
-    costs: [],
+    text: "Deal 1 damage to an opponent here.",
+    costs: [{ kind: "absolute", stat: "insight", amount: 1 }],
     onFlipUp: "sparkOne",
   });
 

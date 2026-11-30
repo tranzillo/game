@@ -7,10 +7,14 @@
 //    commits a pending move.
 // Clicking an in-play player creature in main (with no hand card selected) selects it for movement.
 
+import { motion } from "framer-motion";
 import { Card } from "./Card.tsx";
 import {
   actionPlaceSelectedCard,
   actionCancelPending,
+  actionCancelPendingEquipment,
+  actionEquipSelectedCard,
+  canEquipSelectedTo,
   actionSelectCreatureForMove,
   actionCommitMove,
   actionCancelMove,
@@ -21,8 +25,17 @@ import {
 } from "../../store/actions.ts";
 import { checkMove, legalMoveTargets } from "../../engine/movement.ts";
 import { getCardDef } from "../../engine/cards.ts";
+import { hazardAt } from "../../engine/hazards.ts";
 import { useGameState } from "../../store/index.ts";
-import type { CardInstance, PositionKey, Side, SlotKind } from "../../engine/types.ts";
+import type {
+  CardInstance,
+  GameState,
+  HazardKind,
+  InstId,
+  PositionKey,
+  Side,
+  SlotKind,
+} from "../../engine/types.ts";
 
 // A multi-slot card renders once per footprint slot; only the anchor slot (slots[0]) carries
 // the shared layoutId so Framer has exactly one identity per card instance.
@@ -85,9 +98,26 @@ export function Slot({
     committedCard != null &&
     (state.currentEncounter?.locationData[loc]?.pendingMoves.has(committedCard.instId) ?? false);
 
-  const isHighlightTarget = isPlaceTarget || isMoveTarget;
+  // Legal EQUIPMENT host: a hand equipment card is selected and this face-up creature can hold it.
+  const isEquipTarget =
+    selectedCard != null &&
+    committedCard != null &&
+    kind === "creature" &&
+    side === "player" &&
+    isAnchorRender(committedCard, posKey) &&
+    canEquipSelectedTo(state, committedCard.instId);
+
+  const isHighlightTarget = isPlaceTarget || isMoveTarget || isEquipTarget;
+
+  // A hazard on this slot (public — both sides see it).
+  const hazard = kind === "creature" ? hazardAt(state, side, loc, posKey) : null;
 
   function onClick() {
+    // 0. Equipping the selected hand card onto this creature.
+    if (isEquipTarget && committedCard) {
+      actionEquipSelectedCard(committedCard.instId);
+      return;
+    }
     // 1. Committing a move to this legal destination.
     if (isMoveTarget) {
       actionCommitMove({ loc, pos: posKey });
@@ -145,16 +175,25 @@ export function Slot({
         display: "grid",
         placeItems: "center",
         cursor: clickable ? "pointer" : "default",
+        position: "relative",
       }}
     >
+      {hazard && <HazardBadge kind={hazard.kind} />}
       {committedCard ? (
-        <Card
-          card={committedCard}
-          inSlot
-          faceMode={committedCard.origin === "playerDeck" ? "owner" : "fog"}
-          selected={isMoveSource}
-          layoutCarrier={isAnchorRender(committedCard, posKey)}
-        />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+          <Card
+            card={committedCard}
+            inSlot
+            // Face-down cards show to the side they're on, not by origin: a recruited or
+            // scavenged card keeps its origin (immutable) but is yours once it's on your side.
+            faceMode={side === "player" ? "owner" : "fog"}
+            selected={isMoveSource}
+            layoutCarrier={isAnchorRender(committedCard, posKey)}
+          />
+          {isAnchorRender(committedCard, posKey) && (
+            <EquipmentStrip state={state} host={committedCard} loc={loc} side={side} />
+          )}
+        </div>
       ) : pendingMoveGhostCard ? (
         // Pending-move destination preview. CRITICAL: this is a plain <div>, NOT a <Card> carrying
         // the moving creature's identity. Rendering the same instId (with its layoutId) in two slots
@@ -174,6 +213,124 @@ export function Slot({
         <span style={{ color: "#444", fontSize: 11 }}>{posKey}</span>
       )}
     </div>
+  );
+}
+
+// ---------- Hazard on a slot ----------
+
+const HAZARD_LABEL: Record<HazardKind, { label: string; title: string }> = {
+  caltrops: {
+    label: "⚠ caltrops",
+    title: "Caltrops: the first creature to enter this slot takes 1 damage and 1 bleed.",
+  },
+};
+
+function HazardBadge({ kind }: { kind: HazardKind }) {
+  const { label, title } = HAZARD_LABEL[kind];
+  return (
+    <div
+      title={title}
+      style={{
+        position: "absolute",
+        top: 2,
+        left: 2,
+        right: 2,
+        zIndex: 2,
+        fontSize: 9,
+        padding: "1px 4px",
+        borderRadius: 3,
+        background: "rgba(120, 40, 30, 0.85)",
+        border: "1px solid #c0583a",
+        color: "#f3c9b8",
+        textAlign: "center",
+        pointerEvents: "none",
+      }}
+    >
+      {label}
+    </div>
+  );
+}
+
+// ---------- Equipment on a host ----------
+//
+// Equipment has no slot (§29) — it shows as small tags under its host: attached (solid), pending
+// this play window (ghost, click to cancel), or committed face-down awaiting its flip. Each tag
+// carries the equipment card's layoutId, so it slides from the hand onto the host.
+
+type EquipTagState = "attached" | "pending" | "faceDown";
+
+function EquipmentStrip({
+  state,
+  host,
+  loc,
+  side,
+}: {
+  state: GameState;
+  host: CardInstance;
+  loc: string;
+  side: Side;
+}) {
+  const tags: Array<{ id: InstId; tag: EquipTagState }> = [];
+  for (const id of host.equipment) tags.push({ id, tag: "attached" });
+  const pending = state.currentEncounter?.locationData[loc]?.pending.equipment[host.instId] ?? [];
+  for (const id of pending) tags.push({ id, tag: "pending" });
+  for (const card of Object.values(state.cards)) {
+    if (card.equipCommit?.hostInstId === host.instId) tags.push({ id: card.instId, tag: "faceDown" });
+  }
+  if (tags.length === 0) return null;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 2, width: 100 }}>
+      {tags.map(({ id, tag }) => {
+        const card = state.cards[id];
+        return card ? <EquipTag key={id} card={card} tag={tag} ownerView={side === "player"} /> : null;
+      })}
+    </div>
+  );
+}
+
+function EquipTag({
+  card,
+  tag,
+  ownerView,
+}: {
+  card: CardInstance;
+  tag: EquipTagState;
+  ownerView: boolean;
+}) {
+  const def = getCardDef(card.defKey);
+  const hidden = tag === "faceDown" && !ownerView;
+  const label = hidden ? "? equipment" : def.name;
+  return (
+    <motion.div
+      layout
+      layoutId={`card-${card.instId}`}
+      title={hidden ? "Face-down equipment" : `${def.name} — ${def.text}`}
+      onClick={
+        tag === "pending"
+          ? (e) => {
+              e.stopPropagation();
+              actionCancelPendingEquipment(card.instId);
+            }
+          : undefined
+      }
+      style={{
+        boxSizing: "border-box",
+        fontSize: 9,
+        padding: "2px 5px",
+        borderRadius: 3,
+        background: tag === "attached" ? "#22222c" : "transparent",
+        border: `1px ${tag === "pending" ? "dashed #5a6a8a" : tag === "faceDown" ? "solid #6a5a20" : "solid #3a3a48"}`,
+        color: tag === "attached" ? "#d8c89a" : "#8a8aa0",
+        opacity: tag === "pending" ? 0.6 : 1,
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        cursor: tag === "pending" ? "pointer" : "default",
+      }}
+    >
+      ⚒ {label}
+      {tag === "faceDown" && ownerView ? " (face-down)" : ""}
+    </motion.div>
   );
 }
 

@@ -8,8 +8,9 @@
 // goes into the active sub-phase queue per state.currentEncounter.subPhase, so it will flip
 // during the next drain pass (typically still inside the current phase).
 //
-// Tokens have origin "biome" so they can never be acquired back into a deck — they exist only
-// while on the battlefield.
+// Tokens carry `isToken` and are torn up at encounter end (REBUILD §29 — tearUpAllTokens in
+// piles.ts), wherever they are: in play, in a pile, or in a deck. Origin is "biome" (provenance:
+// created by the board, not drawn from a deck).
 
 import { createCardInstance, getCardDef } from "./cards.ts";
 import { slotsOfKind } from "./state.ts";
@@ -63,10 +64,10 @@ export function spawnTokenAt(
     if (slotMap[p] != null) return null;
   }
 
-  // Token origin is "biome" — they can't return to any deck.
   const instId: InstId = createCardInstance(state, defKey, "biome");
   const card = state.cards[instId];
   if (!card) return null;
+  card.isToken = true;
 
   // Place face-down committed.
   placeAt(state, side, loc, kind, positions, card, false /* pending */);

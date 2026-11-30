@@ -22,15 +22,17 @@ import { applyBuff } from "./buffs.ts";
 import { getCardDef } from "./cards.ts";
 import { emit } from "./events.ts";
 import { leavePlay } from "./piles.ts";
-import { routeOnLeavePlay, type PileTarget } from "./routing.ts";
+import type { PileTarget } from "./routing.ts";
 import { effectiveStat } from "./stats.ts";
 import { locationStatTotal } from "./location-totals.ts";
 import { creatureTargetsOnSide } from "./targeting.ts";
+import { applyBleed } from "./bleed.ts";
+import { leavePlayDestination } from "./reroute.ts";
 import type { CardInstance, GameState, InstId, PileZone, Side } from "./types.ts";
 
 // ---------- Public types ----------
 
-export type DamageKind = "melee" | "ranged" | "action" | "deathwish" | "thorns";
+export type DamageKind = "melee" | "ranged" | "action" | "deathwish" | "thorns" | "hazard";
 
 export interface DamageTarget {
   // "creature" — damage lands on a specific creature instance.
@@ -243,7 +245,7 @@ export function completeDeath(
   card.pendingLeavePile = null;
 }
 
-function pileTargetZone(target: PileTarget): PileZone {
+export function pileTargetZone(target: PileTarget): PileZone {
   switch (target.kind) {
     case "sidePile":
       return target.zone;
@@ -293,9 +295,24 @@ function applyDamageToCreature(
     // Death detected. Set pendingLeavePile but don't route yet — that's the next beat per §17.
     // The defending creature's side is OPPOSITE the attacker's side; we route from that side.
     const defenderSide = opposingSideOf(opts.attackerSide);
-    const pile = routeOnLeavePlay(state, card, defenderSide, opts.loc, "creatureDied");
+    const pile = leavePlayDestination(state, card, defenderSide, opts.loc, "creatureDied");
     card.pendingLeavePile = pileTargetZone(pile);
     died = true;
+  }
+
+  // Bleed on combat damage (Briar Wolf): a surviving creature damaged by this attacker in combat
+  // gets bleed — which can itself kill it (max Durability 0).
+  if (
+    !died &&
+    dealt > 0 &&
+    (opts.damageKind === "melee" || opts.damageKind === "ranged") &&
+    opts.attackerInstId != null
+  ) {
+    const attacker = state.cards[opts.attackerInstId];
+    const stacks = attacker ? (getCardDef(attacker.defKey).bleedOnCombatDamage ?? 0) : 0;
+    if (stacks > 0 && applyBleed(state, card, opposingSideOf(opts.attackerSide), opts.loc, stacks)) {
+      died = true;
+    }
   }
 
   return {

@@ -37,11 +37,19 @@ import {
 } from "../engine/triggers.ts";
 import { getCardDef } from "../engine/cards.ts";
 import { leavePlay } from "../engine/piles.ts";
-import { markChipPresent, markChipResolved } from "../engine/timeline.ts";
+import { resolveEquipmentFlip } from "../engine/equipment-commit.ts";
+import {
+  discardUnflippedChips,
+  markChipPresent,
+  markChipResolved,
+  releaseDeferredChips,
+} from "../engine/timeline.ts";
 import { sortChipQueueInPlace, makeResolutionComparator } from "../engine/flip-order.ts";
 import { buildMoveResolutionQueue, resolvePendingMove } from "../engine/movement.ts";
+import { hasHazardUnder, triggerHazardsOnEnter } from "../engine/hazards.ts";
 import { emit } from "../engine/events.ts";
-import { endSequence, startSequence, isPlaying } from "../engine/scheduler.ts";
+import { endSequence, startSequence, isPlaying, getSpeed } from "../engine/scheduler.ts";
+import { isCardPlayable } from "./actions.ts";
 import {
   recordSummonerDamage,
   shouldRetreatAtEndOfTurn,
@@ -53,6 +61,7 @@ import { getEngineState } from "./engine-state.ts";
 import { notifyStateChanged } from "./index.ts";
 import { openPresentSpan, queueResolutionBeat } from "./present-span.ts";
 import { gatherSwings, sortSwingsInPlace, type Swing } from "../engine/combat-order.ts";
+import { spendAmmo } from "../engine/combat-eligibility.ts";
 import { patternTargets } from "../engine/pattern-targets.ts";
 import {
   applyDamage,
@@ -68,6 +77,7 @@ import {
 import { drawOneCard, wantsToDraw, discardHandToResolve } from "../engine/draw.ts";
 import {
   collectEncounterEndReclaim,
+  tearUpAllTokens,
   reclaimOneCardToDeck,
   finishReclaim,
 } from "../engine/piles.ts";
@@ -90,6 +100,48 @@ const BEAT_MS = {
   postPhaseSubstantive: 320,
   reclaimCard: 90, // per-card stagger when sweeping cards back into the deck (encounter end)
 };
+
+// ---------- Auto-advance (§28 step 2) ----------
+//
+// A play window advances on its own, after a short pacing delay, when the player has nothing
+// they could do in it. Enabled for upkeep only for now: its window is usually empty (the hand
+// only holds cards kept overnight with Resolve). Other phases still wait for the player.
+const AUTO_ADVANCE_PHASES: ReadonlySet<Phase> = new Set<Phase>(["upkeep"]);
+const AUTO_ADVANCE_DELAY_MS = 450;
+let autoAdvanceTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Does the player have any card they could commit in the current window? */
+function playerHasAnyPlay(): boolean {
+  const state = getEngineState();
+  const enc = state.currentEncounter;
+  if (!enc) return false;
+  return enc.playerSide.hand.some((id) => {
+    const card = state.cards[id];
+    return card != null && isCardPlayable(state, card);
+  });
+}
+
+/**
+ * Called whenever a play window opens. If this phase auto-advances and the player can't do
+ * anything, advance after the pacing delay — unless the window has changed in the meantime
+ * (the player advanced, or a new encounter started).
+ */
+export function maybeAutoAdvance(): void {
+  const state = getEngineState();
+  const enc = state.currentEncounter;
+  if (!enc || enc.outcome || state.runOver) return;
+  if (!AUTO_ADVANCE_PHASES.has(enc.phase)) return;
+  if (playerHasAnyPlay()) return;
+  const key = `${enc.encounterNo}:${enc.turn}:${enc.phase}`;
+  if (autoAdvanceTimer != null) clearTimeout(autoAdvanceTimer);
+  autoAdvanceTimer = setTimeout(() => {
+    autoAdvanceTimer = null;
+    const e = getEngineState().currentEncounter;
+    if (!e || `${e.encounterNo}:${e.turn}:${e.phase}` !== key) return;
+    if (isPlaying()) return;
+    actionAdvancePhase();
+  }, AUTO_ADVANCE_DELAY_MS * getSpeed());
+}
 
 /**
  * Player clicks "Advance Phase". Drives one phase transition per call.
@@ -114,6 +166,9 @@ export function actionAdvancePhase(): void {
   // Step 1: close play window. Commit pending → chips.
   commitPendingForAdvance(state);
   notifyStateChanged();
+
+  // Step 1b: chips deferred from the previous phase's flip (stealthed cards) join this flip.
+  releaseDeferredChips(state);
 
   // Step 2: sort the active sub-phase queue (startOfPhase since slice keeps subPhase="start").
   sortChipQueueInPlace(state, state.currentEncounter.flipQueues.startOfPhase);
@@ -168,10 +223,20 @@ function drainNextChipBeat(): void {
     enc.fizzledMoveInstId = outcome === "fizzled" ? nextMove.instId : null;
     notifyStateChanged();
     // A move is a short, self-contained beat (no present span — it doesn't flip a card or write to
-    // the Past). Pace it, then continue the drain.
+    // the Past). Pace it, then continue the drain. If it walked into a hazard that killed it, run
+    // the two-beat death in a synthetic span first.
     runBeatN(outcome === "fizzled" ? BEAT_MS.postResolve : BEAT_MS.commit, () => {
       const s = getEngineState();
       if (s.currentEncounter) s.currentEncounter.fizzledMoveInstId = null;
+      const moved = s.cards[nextMove.instId];
+      if (moved?.pendingLeavePile != null) {
+        queueDeathDrain();
+        openSyntheticSwingSpan(() => {
+          if (checkPerDamageOutcome()) return;
+          drainNextChipBeat();
+        });
+        return;
+      }
       drainNextChipBeat();
     });
     return;
@@ -194,12 +259,16 @@ function drainNextChipBeat(): void {
   // resolution. Any beats the resolution queues (via queueResolutionBeat) extend the span.
   markChipPresent(state, chip);
   state.currentEncounter.resolvingChipId = chip.chipId;
+  // Equipment has no slot: its flip attaches it to its host, or fizzles it to the junkyard if
+  // the host is gone or no longer a legal host (§29). A fizzled equipment doesn't fire flip-up.
+  const equipOutcome = chip.kind === "equipment" ? resolveEquipmentFlip(state, card) : null;
   card.revealed = true;
   emit(state, "flip", {
     instId: card.instId,
     side: chip.side,
     loc: chip.loc,
     posKey: chip.posKey,
+    ...(equipOutcome != null ? { equip: equipOutcome, hostInstId: chip.hostInstId } : {}),
   });
   // The Past is recorded by the chip itself: markChipResolved (below, in the present span) sets
   // chip.state = "resolved", and the chip already carries its timestamp from emission. No
@@ -207,13 +276,25 @@ function drainNextChipBeat(): void {
   // Self-trigger fires first (the flipping card's onFlipUp), then cross-card subscribers (other
   // cards' onPresent) react to the present-enter event. Both queue resolution beats into the
   // same span, so cascades drain in one moment.
-  fireFlipUpTrigger(state, card, chip.side, chip.loc);
-  firePresentSubscribers(state, {
-    card,
-    side: chip.side,
-    loc: chip.loc,
-    cardType: getCardDef(card.defKey).type,
-  });
+  // A creature flipping up has been summoned into its slot — it "enters" it, so a hazard there
+  // hits first (CARD_DESIGN hazards): its own beat, queued ahead of the flip-up effects. A death
+  // it causes drains after those effects.
+  if (chip.kind === "creature" && hasHazardUnder(state, card, chip.side, chip.loc)) {
+    queueResolutionBeat(BEAT_MS.swingDamageLand, () => {
+      const s = getEngineState();
+      triggerHazardsOnEnter(s, card, chip.side, chip.loc);
+      queueDeathDrain();
+    });
+  }
+  if (equipOutcome !== "fizzled") {
+    fireFlipUpTrigger(state, card, chip.side, chip.loc);
+    firePresentSubscribers(state, {
+      card,
+      side: chip.side,
+      loc: chip.loc,
+      cardType: getCardDef(card.defKey).type,
+    });
+  }
   notifyStateChanged();
 
   openPresentSpan(chip, () => {
@@ -436,6 +517,11 @@ function endEncounterWithOutcome(outcome: import("../engine/types.ts").Encounter
     // AI side isn't rendered — reclaim + shuffle it in one frame.
     for (const id of collectEncounterEndReclaim(s, "ai")) reclaimOneCardToDeck(s, "ai", id);
     finishReclaim(s, "ai");
+    // §29 step 3 (after the Academy transcription window — step 2, not built yet): every token
+    // is torn up, wherever it ended up.
+    const torn = tearUpAllTokens(s);
+    if (torn.length > 0) emit(s, "tokens-torn-up", { count: torn.length });
+    discardUnflippedChips(s);
     // Write the enemy summoner's surviving Durability AND deck back to the run-scoped values so
     // they persist into the next encounter (DECISIONS 2026-06-13 — both carry across the run).
     if (s.currentEncounter.aiSide) {
@@ -554,14 +640,11 @@ function driveNextSwing(swings: Swing[]): void {
   // Ranged: re-check ammo (earlier swings may have drained the pool per §30 "fastest-Tempo
   // fires first; slower archers may end up dry") and consume the shot.
   if (targets.damageKind === "ranged") {
-    const cost = swing.pattern.ammoCost ?? 1;
-    const ns = state.world.nodeState[swing.loc];
-    if (!ns || ns.ammo[swing.side] < cost) {
+    if (!spendAmmo(state, swing.side, swing.loc, swing.pattern.ammoCost ?? 1)) {
       // Out of ammo — skip the swing (other contributions still happen via other patterns).
       driveNextSwing(swings);
       return;
     }
-    ns.ammo[swing.side] -= cost;
   }
 
   // Open the swing as a synthetic present span. The "chip" we pass is a placeholder — it isn't
@@ -795,7 +878,7 @@ function transitionToNextPhase(fromPhase: Phase): void {
   const nextPhase = phaseAfter(fromPhase);
 
   if (nextPhase == null) {
-    // End of turn: cleanup just ended. Start next turn (lands at the slice's main shortcut).
+    // End of turn: cleanup just ended. Start the next turn at upkeep.
     startNewTurn(state);
     const startBoundary = phaseStartBoundary(enc.phase);
     emit(state, "turn-start", { turn: enc.turn });
@@ -803,6 +886,7 @@ function transitionToNextPhase(fromPhase: Phase): void {
     firePhaseBoundary(state, startBoundary);
     notifyStateChanged();
     endSequence();
+    maybeAutoAdvance();
     return;
   }
 
@@ -813,6 +897,7 @@ function transitionToNextPhase(fromPhase: Phase): void {
   firePhaseBoundary(state, startBoundary);
   notifyStateChanged();
   endSequence();
+  maybeAutoAdvance();
 }
 
 function phaseAfter(phase: Phase): Phase | null {

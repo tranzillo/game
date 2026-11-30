@@ -47,6 +47,18 @@ declare module "./types.ts" {
   }
 }
 
+// ---------- Host legality ----------
+
+/**
+ * Can this card hold equipment? Inert and Beast creatures cannot use equipment (REBUILD_PLAN §26
+ * stat-limitation keywords). The single legality predicate — the equipment commit flow and the
+ * AI route host candidates through this, never an inline keyword check.
+ */
+export function canHostEquipment(host: CardInstance): boolean {
+  const def = getCardDef(host.defKey);
+  return !def.inert && !def.beast;
+}
+
 // ---------- Attach ----------
 
 export function attachEquipment(
@@ -56,6 +68,9 @@ export function attachEquipment(
 ): void {
   if (equipment.attachedTo != null) {
     throw new Error(`attachEquipment: ${equipment.instId} already attached`);
+  }
+  if (!canHostEquipment(host)) {
+    throw new Error(`attachEquipment: ${host.instId} cannot use equipment (Inert or Beast)`);
   }
   host.equipment.push(equipment.instId);
   equipment.attachedTo = host.instId;

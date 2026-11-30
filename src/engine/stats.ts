@@ -12,14 +12,16 @@
 //   7. Add conditional buff contributions (per-card-def flags).
 //   8. Add aura contributions (sumAuraContributions).
 //   9. If equipment has a set-grant for this stat, OVERRIDE the total with the set amount.
+//  (3b. Ranged weapon off the front row: Force IS the weapon's printed damage — see weaponForce.)
 //
 // Pure. No side effects.
 
 import { getCardDef } from "./cards.ts";
 import { getActiveSetOverride } from "./equipment.ts";
+import { effectiveAttackPatterns } from "./attack-patterns.ts";
+import { frontRowPositions } from "./profile.ts";
 import { sumAuraContributions } from "./auras.ts";
 import { sumBuffsForStat } from "./buffs.ts";
-import { positionsOf } from "./profile.ts";
 import { countOccupiedCreatureSlots, occupiedCreatureSlots } from "./targeting.ts";
 import type {
   CardInstance,
@@ -46,8 +48,18 @@ export function effectiveStat(
   // Inert: F/T/I/R/S locked to 0.
   if (def.inert && isInertLocked(stat)) return 0;
 
+  // Beast can't gain Insight: the read is its printed Insight, no buffs, auras or grants.
+  if (def.beast && stat === "insight") return readPrinted(def, "insight");
+
   // Sleep zeroes Force.
   if (card.sleepCounter > 0 && stat === "force") return 0;
+
+  // A creature contributes the Force it can bring to combat this turn. Off the front row it can
+  // only fight with a ranged weapon, so its Force is the weapon's printed damage — no buffs.
+  if (stat === "force") {
+    const wf = weaponForce(state, card, loc);
+    if (wf !== null) return wf;
+  }
 
   // Base printed stat (creatures only get here).
   const base = readPrinted(def, stat);
@@ -73,6 +85,24 @@ export function effectiveStat(
   if (setOverride) total = setOverride.amount;
 
   return total;
+}
+
+/**
+ * §30 ranged equipment sets Force: a creature holding a weapon with a set-damage ranged attack
+ * ("gains a 1F ranged attack") and standing off the front row has that damage as its Force —
+ * shown on the card, counted toward Force here, dealt by its shot. In the front row it swings
+ * melee, so it has its own Force back (null here). In a 1-row profile every slot is front row.
+ */
+export function weaponForce(state: GameState, card: CardInstance, loc: string): number | null {
+  const weapon = effectiveAttackPatterns(card).find(
+    (p) => p.kind === "ranged" && p.setDamage != null,
+  );
+  if (!weapon || card.slots.length === 0) return null;
+  const ns = state.world.nodeState[loc];
+  if (!ns) return null;
+  const front = new Set(frontRowPositions(ns.profile, "creature"));
+  if (card.slots.some((p) => front.has(p))) return null;
+  return weapon.setDamage!;
 }
 
 function isInertLocked(stat: StatKind): boolean {
@@ -125,23 +155,6 @@ function conditionalContribution(
     bonus += countOpposingCreatures(state, side, loc);
   }
 
-  // Apprentice: +1 Insight per action this side has resolved this turn.
-  if (def.apprenticeInsightFromActions && stat === "insight") {
-    if (!state.currentEncounter) {
-      // no encounter
-    } else if (side === "player") {
-      bonus += state.currentEncounter.playerSide.actionsThisTurn;
-    } else if (state.currentEncounter.aiSide) {
-      bonus += state.currentEncounter.aiSide.actionsThisTurn;
-    }
-  }
-
-  // Provocation Challenger reverse-buff: this creature gains +1 Force per opposing Challenger
-  // on the other side at this location.
-  if (stat === "force") {
-    bonus += countOpposingChallengers(state, side, loc);
-  }
-
   return bonus;
 }
 
@@ -169,27 +182,6 @@ function isAloneOnSide(
 function countOpposingCreatures(state: GameState, side: Side, loc: string): number {
   const otherSide = side === "player" ? "ai" : "player";
   return countOccupiedCreatureSlots(state, otherSide, loc);
-}
-
-function countOpposingChallengers(state: GameState, side: Side, loc: string): number {
-  const ns = state.world.nodeState[loc];
-  if (!ns) return 0;
-  const otherSide = side === "player" ? "ai" : "player";
-  const profile = ns.profile;
-  const creaturePositions = positionsOf(profile, "creature");
-  let count = 0;
-  const seen = new Set<number>();
-  for (const pos of creaturePositions) {
-    const instId = ns.sideSlots[otherSide].creatures[pos];
-    if (instId == null) continue;
-    if (seen.has(instId)) continue;
-    seen.add(instId);
-    const other = state.cards[instId];
-    if (!other) continue;
-    const otherDef = getCardDef(other.defKey);
-    if (otherDef.provocationChallenger) count++;
-  }
-  return count;
 }
 
 // `other(side)` moved to ./sides.ts (opponentOf). Re-exported here for back-compat callers.

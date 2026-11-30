@@ -17,7 +17,8 @@ import { Location } from "./components/Location.tsx";
 import { OverworldMap } from "./components/OverworldMap.tsx";
 import { Pile } from "./components/Pile.tsx";
 import { DevTracePanel } from "./components/DevTracePanel.tsx";
-import { actionStartRun } from "../store/actions.ts";
+import { actionReturnToDeckSelect } from "../store/actions.ts";
+import { DeckSelect } from "./components/DeckSelect.tsx";
 import type { CardInstance, EncounterOutcome, GameState, InstId } from "../engine/types.ts";
 
 type View = "map" | "encounter";
@@ -119,16 +120,8 @@ export function App() {
 
 function MapView({ state }: { state: GameState }) {
   if (state.world.nodes.length === 0) {
-    return (
-      <div style={{ flex: 1, padding: 24, color: "#888" }}>
-        Click <em>Start run</em> to begin.
-        <div style={{ marginTop: 12 }}>
-          <button onClick={() => actionStartRun()} style={btn}>
-            Start run
-          </button>
-        </div>
-      </div>
-    );
+    // No run yet: the deck-selection menu (picking a deck starts the run).
+    return <DeckSelect />;
   }
   const enc = state.currentEncounter;
   return (
@@ -352,7 +345,7 @@ function RunOverBanner({ runOver }: { runOver: "playerWin" | "playerLose" }) {
       >
         <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 20 }}>{text}</div>
         <button
-          onClick={() => actionStartRun()}
+          onClick={() => actionReturnToDeckSelect()}
           style={{
             padding: "8px 24px",
             background: "#1a1a22",
@@ -369,13 +362,3 @@ function RunOverBanner({ runOver }: { runOver: "playerWin" | "playerLose" }) {
     </div>
   );
 }
-
-const btn = {
-  background: "#1a1a22",
-  color: "#e8e8e8",
-  border: "1px solid #2a2a35",
-  padding: "6px 12px",
-  fontSize: 12,
-  cursor: "pointer",
-  borderRadius: 4,
-} as const;

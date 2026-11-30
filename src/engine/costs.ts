@@ -14,8 +14,8 @@ import { other } from "./stats.ts";
 import type { CardInstance, CostRequirement, GameState, Side } from "./types.ts";
 
 /**
- * Returns effective costs for a card. Applies per-instance escalation for forageAddAmmo /
- * mirrorImage / etc. The base costs come from def.costs.
+ * Returns effective costs for a card. Applies per-instance escalation (mirrorImage). The base
+ * costs come from def.costs.
  *
  * Escalation lives here so the cost-evaluation pipeline goes through one function.
  */
@@ -23,10 +23,6 @@ export function effectiveCosts(card: CardInstance): CostRequirement[] {
   const def = getCardDef(card.defKey);
   const base = def.costs.map((c) => ({ ...c }));
 
-  // Forage escalating Tempo: each cast adds +1 Tempo.
-  if (def.effect === "forageAddAmmo" && (card.forageCasts ?? 0) > 0) {
-    addOrCreateAbsoluteCost(base, "tempo", card.forageCasts ?? 0);
-  }
   // Mirror Image escalating Insight: each cast adds +1 Insight.
   if (def.effect === "mirrorImage" && (card.mirrorCasts ?? 0) > 0) {
     addOrCreateAbsoluteCost(base, "insight", card.mirrorCasts ?? 0);

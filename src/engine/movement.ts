@@ -14,6 +14,7 @@
 
 import { emit } from "./events.ts";
 import { makeResolutionComparator } from "./flip-order.ts";
+import { triggerHazardsOnEnter } from "./hazards.ts";
 import { adjacentSameSide, positionsOf } from "./profile.ts";
 import { slotsOfKind } from "./state.ts";
 import { effectiveStat } from "./stats.ts";
@@ -112,8 +113,10 @@ export function moveCreature(opts: MoveOptions): MoveResult {
     toPositions: [...toPositions],
   });
 
-  // Record the move (regardless of enforce flag — even programmatic moves count for tracking).
-  if (state.currentEncounter) {
+  // Record the move against the creature's one move per turn — player-driven moves only. A forced
+  // move (Bully push, Harrier, …) is someone else's move and doesn't use it up (DECISIONS
+  // 2026-11-26).
+  if (enforce && state.currentEncounter) {
     let locData = state.currentEncounter.locationData[loc];
     if (!locData) {
       locData = { pending: { creatures: {}, structures: {}, actions: {}, equipment: {} }, movedThisTurn: new Set(), pendingMoves: new Map() };
@@ -121,6 +124,10 @@ export function moveCreature(opts: MoveOptions): MoveResult {
     }
     locData.movedThisTurn.add(card.instId);
   }
+
+  // Moving into a hazarded slot is "entering" it (any move — its own or a forced one). A death
+  // from the hazard is left pending for the caller's death drain.
+  if (kind === "creature") triggerHazardsOnEnter(state, card, side, loc);
 
   return "ok";
 }

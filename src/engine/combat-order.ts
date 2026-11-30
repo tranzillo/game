@@ -14,8 +14,7 @@
 //   3. Within a side's batch: location order (left-to-right across rendered locations).
 //   4. Within a location: position rank (front-to-back, left-to-right).
 
-import { combatEligible } from "./combat-eligibility.ts";
-import { effectiveAttackPatterns } from "./attack-patterns.ts";
+import { usablePatterns } from "./combat-eligibility.ts";
 import { effectiveStat } from "./stats.ts";
 import { positionsOf } from "./profile.ts";
 import type {
@@ -62,12 +61,16 @@ export function gatherSwings(state: GameState): Swing[] {
         seen.add(instId);
         const card = state.cards[instId];
         if (!card) continue;
-        if (!combatEligible(state, card, side, loc)) continue;
+        // Only the patterns usable from where it stands (melee from the front row; ranged from any
+        // row with ammo) — a melee creature holding a Shortbow swings melee in the front row and
+        // shoots with the bow off it.
+        const patterns = usablePatterns(state, card, side, loc);
+        if (patterns.length === 0) continue;
 
         const force = effectiveStat(state, card, side, loc, "force");
         const tempo = effectiveStat(state, card, side, loc, "tempo");
         const canonicalPos = card.slots[0] ?? pos;
-        for (const pattern of effectiveAttackPatterns(card)) {
+        for (const pattern of patterns) {
           out.push({
             attacker: card,
             side,

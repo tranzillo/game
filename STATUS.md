@@ -34,12 +34,12 @@ Audit of the prototype implementation against the design as locked in DESIGN.md 
 
 12. ~~**Phase trigger windows incomplete.**~~ **FIXED.** `firePhaseHook(hookName)` dispatcher fires registered handlers at all 10 phase boundaries (`onUpkeepStart/End`, `onDrawStart/End`, `onMainStart/End`, `onCombatStart/End`, `onCleanupStart/End`). Location texts can hook any. Future card-level phase triggers ride the same pattern.
 
-13. ~~**Tokens vanish; should be torn up = exile.**~~ **PARTIALLY FIXED.** Tokens that die now go to exile (with equipment detaching first), not "vanishing into nothing." Tokens-survive-encounter-and-join-piles still TODO; not testable in slice (no player-side token-creators deployed). Token-actions-exile-on-resolve still TODO; no token actions in the prototype yet (Blue's copy mechanics aren't built). The framing is unified: "torn up" = exile, applies to all tokens leaving play.
+13. ~~**Tokens vanish; should be torn up = exile.**~~ **PARTIALLY FIXED.** Tokens that die go to exile ("torn up"). Rule settled 2026-11-21 (DECISIONS): tokens never survive an encounter — every token is torn up at encounter end, after the Academy transcription window; token actions are torn up on resolve; created token copies always go to the discard pile.
 
 ## Designed but deferred mechanics
 
 - **Black erases the past.** Black-color cards that target The Past to *remove* entries (denying Blue's copy/recall plays). The Past is currently write-only — both sides append on every action resolution, never remove. Black will get verbs/effects that can selectively delete entries. Not implemented; noted on 2026-05-22.
-- **Recall (Blue keyword).** "Recall: trigger an action from the past, ignoring its requirements." Premium effect — directly resolves a Past action without paying its Insight cost. Reserved for high-cost Blue cards. Not implemented; defined on 2026-05-22.
+- **Recall (Blue action, 1 Insight).** Redefined 2026-11-21 (DECISIONS): on flip-up becomes a random Past action whose requirements you meet here, until it leaves play; never appears in the Past itself. Not implemented.
 
 
 
@@ -67,6 +67,8 @@ Audit of the prototype implementation against the design as locked in DESIGN.md 
 21. ~~**Fog of war on overworld.**~~ **FIXED.** Node labels (location names) are always visible — the player knows the *place*. The fog hides only the *kind icon* (hostile vs neutral vs end), replaced with a `?`. The player can see "Champion's Rest" or "Ogre Hideaway" on the map but doesn't know whether the AI has shown up to contest it. Kind icons reveal for pawn-current, completed, and pawn-adjacent nodes (which would be in the next encounter). Per design: peace-time text is the location's "name"; war-time AI presence is what fog hides.
 
 22. **Side priority via local Tempo total.** Design says higher local Tempo wins side priority within a Tempo tier. Currently implements only the alternation fallback. Local-Tempo tiebreaker not built.
+
+- **Turn clock (UI idea, not urgent; 2026-11-26).** A clock that visualizes each phase and ties it to its time of day: upkeep daybreak, draw morning, main midday, combat evening, cleanup/discard midnight. Each turn is one day (REBUILD §28).
 
 23. **Tribe system is single-field.** A creature has at most one `tribe`. Design space opens for multi-tribe creatures (e.g., Demon Knight = both Demon and Knight) — would need tribe array, not single field.
 
@@ -139,7 +141,7 @@ CARD_DEFS uses flat keys r1–r13 (Red pool only). Display names are UI-only and
 **Starter decks:** three per-color starters selected from a menu before the run begins.
 - **Red:** r1, r2, r3, r4, r5, r6, r10, r12, r14.
 - **Green:** g1, g2, g3, g4, g5, g6, g7, g8.
-- **Blue (WIP):** b1 Magus Apprentice (per-action Insight aura), b2 Keeper of the Flame (summon Fire Golem + Pyroblast token), b3 Study (draw 1), b4 Spark (≥1I, deal 1 damage here), b5 Keeper of the Font (summon Water Golem + Blizzard token), b6 Mana Rock (Inert; +1 Insight to same-row creatures), b7 Mirror Image (escalating ≥Insight; token-copy any face-up creature here to discard), b8 Tome Golem (Golem; at cleanup, leftmost action → top of deck), b9 Spellbook (≥1I equipment; 3 pages; opposing actions flipping here copy to your discard; destroyed at 0 pages), b10 Magus of Echoes (1F/0T/2D; flip-up: add token copy of a random action from The Past to your discard). Tokens: b_fire_golem (3F/1D), b_water_golem (1F/3D), b_pyroblast (≥2I; 1 damage to each face-up creature on opposing side here), b_blizzard (≥2I; opposing front creature at each location skips attack this turn).
+- **Blue:** v0 list retired 2026-11-21. Current Blue pool: CARD_DESIGN.md *Blue pool* (not yet built in `src/data/`).
 
 `DECKS` registry indexed by `deckKey`. AI uses the same deck list as the chosen color (custom AI decks per color land later).
 

@@ -5,30 +5,93 @@
 // The combat-eligibility predicate is what gates "Force at this location" — only creatures that
 // pass this predicate contribute their effective Force to the location's Force total. The same
 // predicate determines who attacks during combat phase.
+//
+// Two layers:
+//  - canAttackNow: the creature-state checks (face-up, awake, not just-woke, nonzero Force, not
+//    skip-flagged).
+//  - patternUsableFrom: whether ONE attack pattern can fire from where the creature stands —
+//    melee from the front row; ranged from any row with enough ammo here. A held ranged weapon
+//    (Shortbow) is the exception: its wielder uses it off the front row and fights as printed in
+//    the front row.
+// combatEligible = canAttackNow AND at least one pattern usable.
 
-import { effectiveStat } from "./stats.ts";
-import {
-  hasMeleePattern,
-  hasRangedPattern,
-  rangedAmmoCost,
-} from "./attack-patterns.ts";
-import { frontRowPositions, backRowPositions } from "./profile.ts";
-import type { CardInstance, GameState, Side } from "./types.ts";
+import { effectiveStat, weaponForce } from "./stats.ts";
+import { effectiveAttackPatterns } from "./attack-patterns.ts";
+import { frontRowPositions } from "./profile.ts";
+import type { AttackPattern, CardInstance, GameState, Side } from "./types.ts";
 
 /**
- * Returns true iff this creature is eligible to attack from its current position during the
- * current combat phase.
- *
- * Conditions (all must hold):
- * - card.revealed (face-up)
- * - sleepCounter === 0 (not asleep)
- * - wokeInPhase !== currentPhase (didn't just wake this phase)
- * - effectiveStat(force) > 0 (has Force to deal)
- * - !skipAttackThisTurn (not skip-flagged by an effect)
- * - position-pattern compatible:
- *     * If creature has melee pattern AND is in front row → eligible (melee).
- *     * If creature has ranged pattern AND is in back row AND has ammo at location ≥ ranged cost → eligible.
- *     * Otherwise not eligible to attack from this position.
+ * The creature-state half of eligibility: face-up, not sleeping, didn't just wake this phase,
+ * nonzero effective Force, and not skip-flagged by an effect.
+ */
+export function canAttackNow(
+  state: GameState,
+  card: CardInstance,
+  side: Side,
+  loc: string,
+): boolean {
+  if (!card.revealed) return false;
+  if (card.sleepCounter > 0) return false;
+  if (state.currentEncounter && card.wokeInPhase === state.currentEncounter.phase) return false;
+  if (card.skipAttackThisTurn) return false;
+  if (effectiveStat(state, card, side, loc, "force") <= 0) return false;
+  return true;
+}
+
+/**
+ * Can this one pattern fire from the creature's current position? Melee: front row. Ranged: any
+ * row, with at least the pattern's ammo use (default 1) in this side's stockpile here. A ranged
+ * WEAPON pattern (setDamage, e.g. Shortbow) is only in use while the wielder is off the front row
+ * (weaponForce) — in the front row the wielder fights as printed. A multi-slot creature counts as
+ * in the front row if any of its slots is.
+ */
+export function patternUsableFrom(
+  state: GameState,
+  card: CardInstance,
+  side: Side,
+  loc: string,
+  pattern: AttackPattern,
+): boolean {
+  const ns = state.world.nodeState[loc];
+  if (!ns) return false;
+  if (pattern.kind === "ranged") {
+    if (pattern.setDamage != null && weaponForce(state, card, loc) == null) return false;
+    return ns.ammo[side] >= (pattern.ammoCost ?? 1);
+  }
+  const front = new Set(frontRowPositions(ns.profile, "creature"));
+  return card.slots.some((p) => front.has(p));
+}
+
+/**
+ * The patterns this creature can fire right now (empty if it can't attack at all). Ranged is a
+ * keyword: a creature has it or doesn't, so it fires at most one ranged pattern per combat even
+ * if it has several. A ranged weapon in use (a pattern with setDamage, e.g. Shortbow's 1F, while
+ * the wielder is off the front row) overrides whatever ranged attack is printed: a Slinger
+ * holding a Shortbow off the front row shoots once, with the bow.
+ */
+export function usablePatterns(
+  state: GameState,
+  card: CardInstance,
+  side: Side,
+  loc: string,
+): AttackPattern[] {
+  if (!canAttackNow(state, card, side, loc)) return [];
+  const all = effectiveAttackPatterns(card);
+  const hasWeapon = weaponForce(state, card, loc) != null;
+  let rangedTaken = false;
+  return all.filter((p) => {
+    if (hasWeapon && p.kind === "ranged" && p.setDamage == null) return false;
+    if (!patternUsableFrom(state, card, side, loc, p)) return false;
+    if (p.kind !== "ranged") return true;
+    if (rangedTaken) return false;
+    rangedTaken = true;
+    return true;
+  });
+}
+
+/**
+ * Returns true iff this creature is eligible to attack from its current position: it can attack
+ * now and at least one of its patterns can fire from where it stands.
  */
 export function combatEligible(
   state: GameState,
@@ -36,43 +99,17 @@ export function combatEligible(
   side: Side,
   loc: string,
 ): boolean {
-  // Per the combat-eligibility predicate spec from REBUILD_PLAN §26/§30 + ENGINE_SKETCH Phase B.
-  if (!card.revealed) return false;
-  if (card.sleepCounter > 0) return false;
-  if (state.currentEncounter && card.wokeInPhase === state.currentEncounter.phase) return false;
-  if (card.skipAttackThisTurn) return false;
-  if (effectiveStat(state, card, side, loc, "force") <= 0) return false;
+  return usablePatterns(state, card, side, loc).length > 0;
+}
 
-  // Position-pattern check
+/**
+ * Spend ammo from a side's stockpile here. Returns false (and spends nothing) if there isn't
+ * enough. The one place ammo is consumed — combat's ranged swings and off-combat ranged attacks
+ * (Aimed Shot) both use it.
+ */
+export function spendAmmo(state: GameState, side: Side, loc: string, cost: number): boolean {
   const ns = state.world.nodeState[loc];
-  if (!ns) return false;
-  const profile = ns.profile;
-  const frontRow = new Set(frontRowPositions(profile, "creature"));
-  const backRow = new Set(backRowPositions(profile, "creature"));
-
-  // Card occupies multiple positions for multi-slot creatures. Compute "is in front row" /
-  // "is in back row" for at least one of its slots. For a row-spanner that's in both rows
-  // (1-row profile), both are true.
-  let isFront = false;
-  let isBack = false;
-  for (const pos of card.slots) {
-    if (frontRow.has(pos)) isFront = true;
-    if (backRow.has(pos)) isBack = true;
-  }
-
-  const melee = hasMeleePattern(card);
-  const ranged = hasRangedPattern(card);
-
-  if (isFront && melee) return true;
-  if (isBack && ranged) {
-    const cost = rangedAmmoCost(card) || 1;
-    const ammo = ns.ammo[side];
-    if (ammo >= cost) return true;
-  }
-
-  // Special case: 1-row profile, where every slot is both front and back. A ranged creature
-  // with ammo is eligible; a melee creature is also eligible. The isFront / isBack flags
-  // above both true → the previous checks cover this.
-
-  return false;
+  if (!ns || ns.ammo[side] < cost) return false;
+  ns.ammo[side] -= cost;
+  return true;
 }

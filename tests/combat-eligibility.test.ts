@@ -101,6 +101,26 @@ describe("combatEligible", () => {
     expect(combatEligible(state, card, "player", "L0")).toBe(true);
   });
 
+  it("ranged creature in front row with ammo IS eligible (ranged is not limited to the back row)", () => {
+    registerCreatureDef("r", rangedDef());
+    const state = makeSingleLocationState();
+    state.currentEncounter!.phase = "combat";
+    state.world.nodeState["L0"]!.ammo.player = 1;
+    const card = getCard(state.cards, spawn(state, "r"));
+    placeAt(state, "player", "L0", "creature", ["r0c0"], card, false);
+    expect(combatEligible(state, card, "player", "L0")).toBe(true);
+  });
+
+  it("ranged creature in front row WITHOUT ammo is NOT eligible", () => {
+    registerCreatureDef("r", rangedDef());
+    const state = makeSingleLocationState();
+    state.currentEncounter!.phase = "combat";
+    state.world.nodeState["L0"]!.ammo.player = 0;
+    const card = getCard(state.cards, spawn(state, "r"));
+    placeAt(state, "player", "L0", "creature", ["r0c0"], card, false);
+    expect(combatEligible(state, card, "player", "L0")).toBe(false);
+  });
+
   it("ranged creature in back row WITHOUT ammo is NOT eligible", () => {
     registerCreatureDef("r", rangedDef());
     const state = makeSingleLocationState();

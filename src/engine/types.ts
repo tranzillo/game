@@ -87,7 +87,10 @@ export interface PresentSubscription {
   //  - "this-side": event side === subscriber side (location-agnostic)
   //  - "opposing-side": event side !== subscriber side (location-agnostic)
   //  - "anywhere": no location/side filter
-  scope: "this-location" | "this-side" | "opposing-side" | "anywhere";
+  //  - "connected": event side === subscriber side, from a STRUCTURE connected to the encounter
+  //    (on an encounter location or a node along the traveled path — connected.ts). Connected
+  //    structures fire even when they sit outside the encounter's locations.
+  scope: "this-location" | "this-side" | "opposing-side" | "anywhere" | "connected";
   // Optional filter on the event card.
   filter?: {
     cardType?: "creature" | "structure" | "action" | "equipment";
@@ -144,10 +147,14 @@ export interface CardDef {
   // CREATURE-ONLY conditional buff flags
   pitFighterWhileAlone?: boolean;
   provocationChallenger?: boolean;
-  apprenticeInsightFromActions?: boolean;
   manaRockAura?: boolean;
   inert?: boolean;
+  // Beast — a stat-limitation keyword like Inert (REBUILD §26, 2026-11-26): can't gain Insight,
+  // can't use equipment, can't pilot. Separate from tribe (Briar Wolf is tribe Wolf, keyword Beast).
+  beast?: boolean;
   enraged?: boolean;
+  // When this creature damages a creature in combat (melee or ranged), that creature gets N bleed.
+  bleedOnCombatDamage?: number;
 
   // STRUCTURE / multi-slot — footprint offsets from anchor (default [{r:0,c:0}])
   footprint?: Array<{ r: number; c: number }>;
@@ -191,6 +198,11 @@ export interface CardDef {
   // original flip already records the flip-up event).
   persistent?: boolean;
 
+  // Reroute (Green's acquisition verb): while this persistent action waits face-up in its action
+  // slot, the next non-token card on the other side here to leave play goes to this side's
+  // discard pile instead, and this leaves its slot. See engine/reroute.ts.
+  reroute?: boolean;
+
   // Built-in attack patterns on the card itself
   attackPatterns?: AttackPattern[];
 
@@ -232,13 +244,22 @@ export interface CardInstance {
   // Equipment relationships
   equipment: InstId[]; // for hosts: attached equipment instIds
   attachedTo?: InstId; // for equipment: host instId
+  // Tokens (created by effects, not from a deck). All tokens are torn up at encounter end
+  // (REBUILD §29). The flag, not origin, identifies a token — origin is provenance only.
+  isToken?: true;
+  // Bleed stacks (REBUILD §26 Stat identities): each stack lowers max Durability by 1. Last until
+  // the card leaves play. Max Durability 0 = the creature dies. Inert creatures can't bleed.
+  bleed?: number;
+  // For equipment committed face-down (between the play window closing and its flip): the host
+  // it will attach to, keyed by host instId (§29 — the host can move and the equipment follows),
+  // plus the committing side and location. Cleared when the equipment flips (attach or fizzle).
+  equipCommit?: { hostInstId: InstId; side: Side; loc: string };
   grantedPatterns: Array<{ pattern: AttackPattern; sourceInstId: InstId }>;
 
   // Run-deck linkage (Phase L will use this; field exists for write-back)
   runDeckEntryRef?: number;
 
   // Escalating cost counters
-  forageCasts?: number;
   mirrorCasts?: number;
 
   meleeAttackersThisTurn: InstId[];
@@ -279,6 +300,20 @@ export interface EncounterLocationData {
   // pending card placement — blocks other commits there) while the creature stays solid at its
   // source slot. Resolved in Tempo order at end of main; cleared each turn alongside movedThisTurn.
   pendingMoves: Map<InstId, PositionKey>;
+  // Hazards on slots at this location (CARD_DESIGN captured idea, built for Throw Caltrops).
+  // Encounter-scoped: gone when the encounter ends. See engine/hazards.ts.
+  hazards?: Hazard[];
+}
+
+export type HazardKind = "caltrops";
+
+export interface Hazard {
+  kind: HazardKind;
+  // The side whose slot is hazarded, and the slot.
+  side: Side;
+  pos: PositionKey;
+  // The side that placed it (the damage source).
+  ownerSide: Side;
 }
 
 // One entry in the end-of-main move-resolution queue. Exposes the ResolutionSortKey fields
@@ -302,7 +337,6 @@ export interface SideState {
   graveyard: InstId[];
   junkyard: InstId[];
   durability: number;
-  actionsThisTurn: number;
 }
 
 // ---------- World ----------
@@ -429,6 +463,10 @@ export interface EncounterState {
     startOfPhase: TimelineChip[];
     midPhase: TimelineChip[];
     endOfPhase: TimelineChip[];
+    // Chips that must wait for the NEXT phase's flip — a card flipped face-down by stealth during
+    // a flip flips at the next phase's flip, never again in the same one (DESIGN *Stealth*,
+    // atomic re-flip). Merged into startOfPhase when the next play window closes.
+    nextPhase: TimelineChip[];
   };
 
   // Transient end-of-main move-resolution queue (sorted by the same Tempo comparator as flips).
@@ -547,6 +585,13 @@ export type CardLocation =
     }
   | {
       container: "pendingEquipment";
+      side: Side;
+      loc: string;
+      hostInstId: InstId;
+    }
+  | {
+      // Committed face-down, awaiting its flip (card.equipCommit).
+      container: "faceDownEquipment";
       side: Side;
       loc: string;
       hostInstId: InstId;

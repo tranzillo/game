@@ -712,68 +712,27 @@ A run consists of repeated **overworld turns**, each of which is one full beat o
 
 3. The cycle repeats until either the player reaches and defeats the boss, or the player's Durability reaches 0.
 
-### Run starts: biome-flavored starter pools
+### Run starts: the starter deck sets the home biome
 
-A run begins with the player choosing a starting node from a small set of options (working assumption: 3 randomly-presented choices), each tagged with a **biome** that signals a color leaning. The chosen biome grants the player the corresponding color's **starter pool** as their initial deck. Reward acquisition during the run drifts the deck wherever the run goes.
+*(2026-11-27, DECISIONS 2026-11-27 *Starting biome and biomes as stat-keyword location families*.)* The run starts with the starter deck choice (the deck-selection menu). **The chosen deck's color sets the home biome**: choosing the Green/Tempo deck starts you in the Tempo biome, at neutral encounters that accommodate the Green starter. The locations and the cards in the locations near the start are designed around that starter.
 
-#### Two pools, separately designed
+- **Mixing further out.** Biome is a tag per location. Near the start, locations are home-biome; as the player moves out, biomes become more random, and access to cards and the types of challenges shift with them.
+- **The enemy summoner comes later, from its own home biome.** The player begins to encounter the enemy summoner as they move out. It will probably have a random color deck. It starts at one of the exits, and the locations around that exit match the enemy deck's color — its own starting area reflects its identity just like yours. The enemy summoner's identity, design, theme and name will eventually be tied to its deck color(s).
+- **Early encounters teach.** They express the stat's identity and demonstrate cross-stat synergy, through location text and the cards sitting at the locations.
+- **Acquisition follows the same gradient.** Example (Green): Tame Beast (2T) reroutes the next Beast on the other side that flips up here to your side. Early locations generate Beast tokens on triggers later in an encounter; because of the action's Tempo requirement, those late tokens are the only realistic targets, so early taming gives temporary allies. Later, less predictable encounters put real Beast cards in front of it, and those enter the deck this way.
 
-The card pool splits cleanly into two populations:
+**Starters are card packages** that work together mechanically and/or thematically. Example: Green keeps Briar Wolf and adds Tame Beast as a story-telling package — the Wolf is in the deck because the other very fast creatures worked together and knew how to capture it.
 
-- **Starter pool.** Small set (~5-7 cards × 5 colors = ~25-35 cards total). Designed weak, simple, on-flavor, no themed-stat printing. Never appears in rewards.
-- **Reward pool.** The full design vocabulary — Spark, Counterspell, Provocation, Salvage, vehicles, Forge, healing, Pray-N, curses, recursion, Heralding Spark, etc. Acquired during the run via neutral encounter rewards. Never appears in starting decks.
-
-These are separate design surfaces. Starter design is mostly a tuning exercise (weak, careful); reward design is mostly a creative exercise (full vocabulary, real flavor).
-
-#### Universal starter shape: Force/Tempo only
-
-**Every starter prints Force (mostly) and Tempo (some). No starter prints Insight, Resolve, or Spite.** Per the existing stat doctrine, Force and Tempo are the *silver and gold of the universal economy* — every deck needs them to function. Insight, Resolve, and Spite are scarce, themed, high-impact stats; they belong to the reward pool because acquiring them *is* the act of acquiring color identity.
-
-Consequence: **every starter is combat-shaped.** Regardless of which color the player chose, their opening encounters are about attacking and blocking. Spell economies, healing, recursion, and persistence emerge later via rewards. Color identity is a *promise* the starter makes, not a starting capability.
-
-A starter typically contains:
-
-- **Recruit-class creatures** — free, low Force, ~2 Durability, simple. Body-printers that bootstrap the location's economy.
-- **Stat-gated ramp creatures** — mid-cost (≥1 or ≥2 Force here), better stats. Teach cost-as-presence; gated by free-cost recruits already in play.
-- *(Possibly)* a small starter action — buff or block. **No damage actions in starters** (direct damage is reward-tier; even 1 damage bypasses combat geometry and commodifies a key Blue mechanic).
-
-#### Per-color starter flavor: small effect, exposes one mechanic
-
-Per-color starter variation is **not stat splashes** — it's **one small thematic effect per card** that previews a mechanic the player will see expanded in rewards. The effect must:
-
-- **Not print Insight, Resolve, or Spite.** Themed-stat printing is reward-tier.
-- **Be small and easy to understand.** One mechanic per card, never stacked. This is the tutorial difficulty layer — the player learns the design's vocabulary through tiny low-stakes examples.
-- **Express the color thematically** without giving the player the color's *economy* yet.
-
-Confirmed flavor effects per color (working draft for session 2 card design):
-
-- **Red** — "+X Force when alone here." Conditional stat printing seed (the lone-champion DNA). Teaches that Red rewards intensity over coordination.
-- **Green** — small movement keyword + "on flip-up: deal 1 damage to an enemy in the back row." Teaches movement as Green's identity *and* gives the player limited back-row interaction (Green's signature — reaching what the front row protects).
-- **White** — healing/restoration with **positional targeting** (a friendly creature next-to-or-in-front-of this). Teaches both restoration as White's flavor *and* positional-targeting vocabulary.
-- **Black** — "on flip-up: afflict -1 Force on an enemy in the front row here." Teaches debuff-on-position as Black's intrusive disruption identity.
-- **Blue** — "on flip-up: draw 1" creature, *or* a starter Blue action with "draw 1." Mostly underwhelming on creatures (drawn cards typically discard at cleanup unless they're actions), but catches actions when it does — and Blue is the action color. Teaches **deck-cycling as Blue's economy identity**: Blue thins its deck faster and sees its key cards more often.
-
-The pattern across the five: **each starter flavor effect doubles as keyword exposure.** By the time the player has played 2-3 encounters with their starter, they've been exposed to 4-5 distinct mechanic-classes (conditional stat printing, movement + back-row interaction, positional targeting, debuff-on-position, deck-cycling) through small, low-stakes examples that establish the vocabulary they'll see flexed in rewards.
-
-#### Red as the tutorial color
-
-Red is **combat undiluted** — the cleanest expression of the core combat loop. The other colors are combat + a small flavor seed. Players who pick Red are learning the cleanest version of the game with the fewest concepts on the table; players who pick other colors are previewing the direction they'll grow into.
-
-This isn't an *easy mode* / *hard mode* split — every color's starter is balanced for the same difficulty curve. It's a *concept density* split: Red teaches by reduction (only one thing to think about: combat); other colors teach by addition (combat + one extra flavor concept).
+The 2026-11-21 starter framework (a small separately-designed starter pool, Force/Tempo-only starters, one mechanic per card, no damage actions, Red as the tutorial color) is retired; starters are 12–16-card singleton decks designed per color in `CARD_DESIGN.md`.
 
 #### Starter-to-reward ratio is a balance lever
 
-As the player adds reward cards, the ratio shifts. A 10-card starter deck with 1 reward card means the reward shows up 1/10th of draws; with 5 rewards, it's 5/15ths (~33%). This naturally tunes how much each individual reward "matters" as the run progresses. Early-run, each reward is rare and impactful. Mid-run, the deck is reward-heavy and color-flavored. Late-run, the starter pool is nearly drowned out and the deck plays its acquired identity.
+As the player adds acquired cards, the ratio shifts. A 14-card starter deck with 1 acquired card means it shows up 1/15th of draws; with 6, it's 6/20ths (30%). This naturally tunes how much each individual reward "matters" as the run progresses. Early-run, each reward is rare and impactful. Mid-run, the deck is reward-heavy and color-flavored. Late-run, the starter pool is nearly drowned out and the deck plays its acquired identity.
 
 **Implications for design:**
 
-- The starter pool size is set with this ratio in mind. ~5-7 starter cards per color is the working assumption; tunable.
-- Rewards must feel *better* than starter cards to be visibly impactful when added. The "weak, simple, on-flavor" rule for starters serves this — a reward Mage feels meaningfully different from a starter Apprentice.
+- Starter deck size (12–16, starting at 12–14) is set with this ratio in mind; tunable.
 - Reward cards aren't required to be more *powerful* than starters in raw stats; they're required to introduce *new mechanics* that starters don't have. A reward Acolyte that prints +1 Resolve and enables Pray-actions is mechanically richer than a starter Initiate, even if their printed stats are similar.
-
-#### Starter pool is the next card-design session
-
-The first dedicated card design session covers the starter pool — all five colors, ~25-35 cards total. This is mostly a *tuning* exercise (weak, simple, one mechanic per card) with the per-color flavor effects above as anchors. After starters are designed, subsequent sessions take colors one at a time and design each color's reward pool, where the full mechanic vocabulary unlocks.
 
 ### Encounter resolution (high-level)
 
@@ -960,7 +919,7 @@ There is no "cards stay face-down across phases" path under normal play. Whateve
 
 ### Stealth (mid-encounter face-down)
 
-**Stealth** is a keyword that returns a face-up card *already in play* to face-down for the rest of the current phase. While stealthed, the card obeys the unified face-down rule above: it stops contributing stats, drops out of combat, becomes untargetable, and its ongoing or trigger-based abilities go dormant. At end of phase, it flips face-up again (subject to the Tempo-spent principle below).
+**Stealth** is a keyword that simply flips a face-up card *already in play* face-down. That is all it does; everything else is the normal rules playing out. While face-down, the card obeys the unified face-down rule above: it stops contributing stats, drops out of combat, becomes untargetable, and its ongoing or trigger-based abilities go dormant. It flips face-up again at the **next phase's flip**, like any face-down card. A card stealthed during a flip waits for the next phase's flip; it doesn't flip again in the same one (2026-11-26).
 
 Mechanical uses of stealth:
 
@@ -1021,13 +980,11 @@ Stealth's most distinctive use is as a re-trigger primitive on flip-up effects. 
 - *"On flip-up: deal 1 damage to a random enemy here."* Combined with a stealth effect, this card pings twice in a single phase.
 - *"On flip-up: a friendly creature here gains +1 Force until end of turn."* Stealth then re-flip stacks the buff (subject to the keyword-doesn't-stack rule for boolean grants — see below).
 
-Whether Green's end-of-phase re-flip resolution is **iterative** (any face-down card after flip-up triggers fire keeps flipping until none remain) or **atomic** (a single re-flip pass, no further iteration) is left as an Open Question — the combo space is exciting but balance-sensitive.
+**Resolved 2026-11-26: atomic.** Each phase's flip only handles the cards that were face-down when it started. A card stealthed during a flip flips at the next phase's flip. So a card flips at most once per phase and stealth chains can't loop: two Outriders stealthing each other bounce once per phase.
 
-### Tempo-spent principle
+### Tempo-spent principle — retired 2026-11-26
 
-A creature that has already used its Tempo initiative this turn — by acting in Tempo order during combat or by revealing in Tempo order at end of a phase — does *not* reclaim that initiative on a re-flip. Stealth-driven re-reveals drop to the back of the Tempo order. The principle: **a creature's initiative is spent once per turn**, and stealth does not refund it.
-
-This principle is likely to generalize beyond stealth. Any future mechanic that "re-uses" a creature within a turn (untap/ready, second-attack, recurring activations) should obey it as well. "Initiative is spent once per turn" is load-bearing for the whole speed system.
+The old rule was "a creature's initiative is spent once per turn": re-flipped cards dropped to the back of the Tempo order. It existed to stop loops of cards flipping each other within a phase. The phase structure handles that now, since each flip only handles the cards that were face-down when it started. A re-flipped card takes its normal Tempo position in the next phase's flip. See DECISIONS 2026-11-26.
 
 ## The AI Opponent
 
@@ -1252,7 +1209,7 @@ Coward is a **flavor-coded version of stealth** — same primitive (face-up → 
 - **Front-row Coward** is a *negative coordination* effect — the creature looks like a blocker but bails on combat. The hit it would have absorbed lands on the creature behind it instead. This is friendly-fire-adjacent: an anti-coordination effect that costs Red presence to play and punishes Red for committing to a blocking shape. The card-design tension is real — high Durability/Spite printed up front looks attractive, but the Coward keyword makes that defense unreliable.
 - **Back-row Coward** is a **flip-up trigger doubler**. The creature flips down at start of combat and flips back up at end of combat, firing its flip-up trigger a second time (the first firing was when originally committed). This is a *deliberate* use of the keyword — pair Coward with a flip-up trigger like "deal 1 damage to a random enemy here" and you get two pings per combat phase, all from the printed keyword, no stealth-card spend required. Red gets a self-stealthing trigger doubler in a way that's locked to back-row positioning.
 
-Per the **Tempo-spent principle**: a back-row Coward's combat initiative is already spent (it had its Tempo moment when first committed; it's now flipping down without acting). The post-combat flip-up triggers fire normally on the second flip-up, but the creature does *not* get a second combat action this turn. Flip-up triggers fire on flip-ups; combat actions are gated by initiative.
+A back-row Coward is face-down while combat resolves, so it doesn't attack that combat (face-down cards aren't in play). Its flip-up trigger fires again when it flips back up at the next flip. (This used to be argued from the Tempo-spent principle, retired 2026-11-26.)
 
 **Start of combat as a named trigger window.** Coward introduces a phase-boundary timing we hadn't named before: **start of combat**, the moment after combat-reveal commits are revealed and visible but before damage resolution begins. Coward fires here. This is a new trigger keyword that other mechanics may use (e.g., a structure that activates at start of combat to grant temporary stat boosts, or an effect that reveals additional information at start of combat). It's not a new phase — it's a sub-moment within the existing combat phase, named explicitly so card text can reference it.
 
@@ -1284,7 +1241,7 @@ A signature Green design constraint: **Green's effects do not double up on the s
 
 The combo ceiling for flip-spam without cross-color support is therefore bounded. The **biggest combo upside comes from cross-color combinations** — pairing a Green flip primitive with a non-Green stackable payload (Red's "+2 Force on reveal" stacking with itself, Blue's "deal X damage on reveal" stacking, etc.). The trade-off is real: cross-color combos cost an additional color's stat presence to enable.
 
-This rule unifies with the **Tempo-spent principle**: Green is the color of one window per turn. Its effects don't refund initiative, don't compound on a single card, don't pile. Green manipulates timing and positioning; it is not a value-piling color on its own. Together, "Tempo-spent" and "no doubling on a card" are one idea expressed at two scales.
+Green's effects don't compound on a single card and don't pile. Green manipulates timing and positioning; it is not a value-piling color on its own.
 
 ### Blue — Insight — the color of cancellation, perception, and indirect damage
 
@@ -1400,7 +1357,7 @@ This narrows White's graveyard interaction to a single, distinctive design space
 
 #### Convert — White's deck-acquisition verb
 
-White's acquisition verb is **Convert**, mediated through **conversion marks** placed on creatures on the other side. A marked creature, if overhealed by its Force in a single turn, switches sides.
+White's acquisition verb is **Convert**, mediated through **conversion marks** placed on creatures on the other side. A marked creature, if overhealed by its Durability in a single turn, switches sides. (Threshold changed from Force to Durability 2026-11-26 — Force made non-Red creatures too easy to convert.)
 
 **Mark mechanic:**
 - Cards print effects that *mark a creature on the other side for conversion* — printable on creatures (flip-up triggers), actions, equipment, structures.
@@ -1408,7 +1365,7 @@ White's acquisition verb is **Convert**, mediated through **conversion marks** p
 - Mark stacking is redundant; one mark is enough.
 - Mark duration: until conversion fires *or* the marked creature leaves play.
 
-**Convert quest** (persistent action) is the location-scoped variant: while in the action slot, the conversion condition applies to *all* creatures on the other side here. Any of them overhealed by their Force this turn switches sides; the quest then exits.
+**Convert quest** (persistent action) is the location-scoped variant: while in the action slot, the conversion condition applies to *all* creatures on the other side here. Any of them overhealed by their Durability this turn switches sides; the quest then exits.
 
 **Cross-side healing is the load-bearing mechanic.** Most heal cards target friendly creatures, but White's Convert path requires cards that heal opposing creatures (a "missionary" subtheme). Card text like "heal a creature at this location" hits either side via Pillar 10 random selection — positional setup play makes the marked target the only legal target.
 
@@ -1439,7 +1396,7 @@ The mechanical sequence:
 
 **Black's third control surface for face-down state.** Green stealths *voluntarily* (player chooses); Red cowers *automatically* on a fixed timing (start of combat); Black lurks *reactively* on a board condition (enemy creature flips up here). Three different control surfaces, all using the same underlying face-down primitive.
 
-**Per the Tempo-spent principle,** the Lurker's combat initiative was spent on its initial reveal. Lurking and re-flipping doesn't refund it. So Lurk is *specifically* a flip-up trigger doubler with target-availability gating — it does not double the creature's combat actions, only its flip-up trigger firings. This keeps the keyword bounded.
+Lurk is a flip-up trigger doubler with target-availability gating. It doubles flip-up trigger firings, not combat actions: a creature still attacks at most once per combat. This keeps the keyword bounded.
 
 **Flavor:** the Lurker is the predator that doesn't rush, the curse that activates when conditions are met, the hidden danger that becomes deadly only once you've already committed. Patient, conditional, *transactional* — same color flavor as Black's tank-creatures-that-want-to-be-hit, but in the timing dimension instead of the combat dimension. Black creatures *want to be triggered*; engagement and presence-of-prey is their weapon.
 
@@ -1575,7 +1532,7 @@ Examples already present in the design where this pattern has been applied (some
 
   **Four colors, four distinct control surfaces (voluntary creature, involuntary creature, reactive creature, suppress queue), one principled exclusion.** Each color expresses face-down state differently, and Stealth-vs-Suppress is itself a meaningful sub-family axis: Stealth creates new face-down state on permanents; Suppress extends existing face-down state on anything.
 
-- **Cost shape.** White prepays into multi-turn Prayer channels. Blue front-loads at cast time, brittle if mages die. Red impulses (immediate). Green pays at the moment of action (Tempo-spent). Black taxes the opponent (cost-imposing curses, drains). **Same family (cost timing); five different expressions** across temporal direction and target-of-cost.
+- **Cost shape.** White prepays into multi-turn Prayer channels. Blue front-loads at cast time, brittle if mages die. Red impulses (immediate). Green pays at the moment of action. Black taxes the opponent (cost-imposing curses, drains). **Same family (cost timing); five different expressions** across temporal direction and target-of-cost.
 
 - **Disruption.** Blue Counterspells (slot-clear actions). Black Curses (migrate to enemy slot). Red friendly-fire (anti-coordination via cleave). Green Stifle / reveal-order manipulation. White doesn't natively disrupt — White's intervention is constructive (heal, shield, intervene) rather than disruptive. **Family expression with one principled gap.**
 
@@ -1605,7 +1562,7 @@ Examples already present in the design where this pattern has been applied (some
 
 **Locations are not cards.** Each overworld node is a location — when an encounter triggers, the battle board is constructed from the player's adjacent nodes, each becoming a location with its own slot grid. Locations cannot be obtained, drafted, or deckbuilt. But they are not just visual scenery — locations carry **substantial design weight** through two elements:
 
-1. **A biome / theme** — color-flavored aesthetic identity (forest, mountain, ruins, cathedral, swamp, library, etc.). The biome is purely aesthetic — it gives the location its visual character and color-flavor identity but **does not, on its own, contribute stats or rules effects.**
+1. **A biome** — a tag per location naming the stat whose keywords the location is built from. The Tempo biome is green forests full of beasts and natural-healing features, cave networks that change movement patterns, and so on. Every color has different cards sitting in different locations expressing that stat's identity, each themed to that color's tribes and themes in function, name and design. The tag itself **does not contribute stats or rules effects**; the location's text and the cards placed there do.
 2. **Location text** — a rules effect that applies passively to all cards and plays at this location, both sides equally. **This is the only mechanical lever a location has.**
 
 A location with a biome but no printed text contributes nothing mechanically — it's a flavor location with character but no rules effect. **Locations don't have implicit stat baselines.** If a location is going to push numbers around, it does so through *interesting* text — text that gates the stat contribution on a game action or a board condition, not a flat printed number. *"While there is a structure here, this location contributes +1 Resolve to its owner"* is meaningful location text. *"This location prints +1 Force"* would be boring stats-as-flat-floor and wouldn't be worth printing — if a Red biome wants to push Force, it does so through dynamic, conditional, or reactive text that creates interesting decisions, not a static number.
@@ -1617,6 +1574,10 @@ A location with a biome but no printed text contributes nothing mechanically —
 - **A pressure-release valve for design.** Effects too weak to justify a card cost can live as location text — they're free, so the bar is "is it interesting enough to be a place?" rather than "is it worth a slot and a stat-presence cost?" Effects too strong for a card *also* live well as location text *because they're symmetric* — both sides equally affected, so the pressure normalizes against the rule rather than against one player.
 - **A roguelike axis.** The overworld map is procedurally generated mixing biomes and locations. A run through Green forest biomes plays differently from a run through Black swamp biomes — not because the AI plays differently (the AI logic is the same) but because the **passive rules of the encounter board change**. This adds run-to-run variance that isn't card-pool-driven.
 - **Persistent across encounters.** Locations don't change between encounters at the same node. The forest where you fought the boss's outpost is the same forest you fight the secondary forces in. **Location knowledge accumulates** — players learn what the local rules of each biome are and route accordingly.
+
+### Location positioning
+
+"Location positioning" covers both **moving between locations** and **moving between slots within a location**. Both are Tempo's territory and fair game for location text (cave networks that change movement patterns). Swapping locations themselves could be neat but is not planned.
 
 ### Flavor locations vs strategic locations
 
@@ -1631,8 +1592,8 @@ The map-generation rule (Pass 2 / v3+) likely places strategic locations at *mea
 
 Each color has a set of biomes that fit its theme. The biome is aesthetic; the strategic text printed on top is what makes the location mechanically distinctive. Per-color flavors of strategic text:
 
-- **Red — mountain, cave, grotto, pit.** Strategic-Red locations amplify combat, force position commitments, reward going alone. Combat-heavy locations whose text fires at start-of-combat or rewards lone champions.
-- **Green — forest, plain, river, hunt-ground.** Strategic-Green locations disrupt positioning, reward movement, hide cards. Self-emptying locations, stealth-on-flip locations, mover-friendly text.
+- **Red — mountain, grotto, pit.** Strategic-Red locations amplify combat, force position commitments, reward going alone. Combat-heavy locations whose text fires at start-of-combat or rewards lone champions.
+- **Green (Tempo) — forest, cave network, plain, river, hunt-ground.** Forests full of beasts and natural healing; cave networks that change movement patterns. Strategic-Green locations disrupt positioning, reward movement, hide cards. Working location-text ideas (2026-11-27): add Beast tokens here; heal Beasts here; mess with creature and location positioning; apply stealth; cater to card acquisition; show the value of bleed; give cards free triggers.
 - **Blue — sea, library, shrine, observatory.** Strategic-Blue locations restrict actions, manipulate reveal order, gate spell costs. Action-restriction text, reveal-reordering text.
 - **White — cathedral, town, hall, temple.** Strategic-White locations enforce structure-based plays, reward retention, slow the pace of encounters. Race-condition locations rewarding committed structures, locations that grant divine-shield-equivalent protections.
 - **Black — swamp, crypt, ruin, plague-pit.** Strategic-Black locations compound attrition, gate movement, accumulate ticks. Time-bomb locations, destroy-on-flip locations, movement-restriction (can't move away).
@@ -1800,11 +1761,6 @@ Principles that emerged from iterating on neutral encounter sketches:
 The full design space for neutral encounters is **(reward type) × (puzzle shape) × (biome / color flavor)**. A few canonical archetypes to anchor the vocabulary — these are sketches, not card-finalized prints:
 
 - **Siren (Blue, coastal/Insight)** — *Deck-thin reward.* Print: *"At end of cleanup, this removes itself and one other creature here from the game."* Player commits a card to the location to feed it; siren removes itself + that card at cleanup. Smart play: dump a dead-card draw for permanent removal. AI-contested play: the AI parks a creature here to dilute the random pick. Counter-counter: the player commits *two* cards here to bias the random toward their unwanted card.
-- **Missionary's Sermon (White, cathedral/Resolve)** — *Convert-acquisition combo.* The encounter places a "missionary" neutral creature that heals creatures on the other side from itself, plus a Convert quest, both on the other side relative to the player. While both are on the other side, the missionary's heals land on the player's creatures and the Convert quest watches for player creatures overhealed by their Force in a turn → those creatures switch sides (leave the player's deck). Player agency layers: walk away (whiff); commit a weak card here for deliberate deck-thin via loss; acquire the Convert quest via copy/reroute (flips quest direction — now converts opposing creatures to your side); acquire the missionary via Recruit (flips heal direction); or acquire both for a repeatable Convert engine.
-- **Suppression Field (Blue, library/Insight)** — *Action-acquisition window.* The encounter places a suppression-flavored neutral creature (Stifle-like effect: suppresses action reveal/flip-up until end of turn) plus a face-down action on the other side (e.g., a permanent buff like "give a creature here +1 Durability permanently"). The suppression effect creates an extended window for the player to engage with the queued action. Player agency: acquire the action via Archive/Spellbook/Expedition during the window; acquire the suppression creature via Recruit; or kill the suppression creature so the action resolves, with positional setup ensuring the buff lands on a player creature via Pillar 10 random target.
-- **Smith's Workshop (Red, mountain/Force)** — *Permanent stat-upgrade combo with conflicting triggers.* The encounter places an *Apprentice* creature on the other side (low Force, attacks normally) and a *Forge* structure on the other side. Apprentice: *"At end of combat, give a creature on the other side from this card here +1 Durability permanently."* Forge: *"At end of cleanup, if only one creature is here, it gains +1 Force permanently."* The two triggers conflict — Apprentice's trigger needs it alive at end of combat to fire (so leaving it alive gives the Durability buff); Forge's trigger needs only one creature at the location at end of cleanup (the Apprentice itself is a creature, so leaving it alive prevents Forge from firing). Player options: leave Apprentice alive → +1 Durability only; kill Apprentice in combat → +1 Force only (Forge sees one creature, the player's); thread the needle to get both → narrow window requiring a way to remove Apprentice during cleanup *after* its end-of-combat trigger has fired (rare, aspirational).
-- **Forest Glade (Green, forest/Tempo)** — *Reroute deck-thin combo with blocking tension.* Setup on the other side: two generic Force-2 attackers in the front row, plus a *Trail Marker* (structure, Inert): *"At end of turn, opposing creatures here gain a Reroute mark."* Since the Marker is on the other side, the mark redirects player creatures' leave-play destination to the other side's pile — at a neutral encounter where the other side has no deck to reshuffle into, this is a permanent deck-thin. The mark fires *post-combat*, so creatures that died in combat aren't "here" to be marked — chump-blocking with low-Durability chaff is a free defense (chaff dies before the mark applies, no thinning, returns to deck normally). Creatures that *survive* combat get marked and are deck-thinned. Player options: walk away (eat ~4 summoner damage); chump-block with chaff (cheap defense, no thinning, no run-cost); commit a high-Durability blocker that survives combat (defends successfully but is deck-thinned); take summoner damage rather than risk losing valuable cards (forced choice when only high-value blockers are in hand). The encounter *forces* deck-thin onto valuable targets — small chaff cannot be thinned here, which makes the deck-thin a real cost rather than a cheap chaff-cycle.
-- **Cursed Ground (Black, swamp/Spite)** — *Raise-via-restraint with over-engagement penalty.* Setup on the other side: two generic Force-2 attackers in the front row, plus a "Hungry Crypt" effect (*placeholder — see note below*): *"At end of cleanup, if exactly one creature on your side here died this turn, raise it as a Brute on the other side from this card."* From the Crypt's POV, "your side" is the other side from the player (where the attackers are); "the other side" is the player's side. So the Crypt raises a dead attacker as a Brute on the player's side — but *only* if exactly one died. Player options: walk away (eat ~4 summoner damage); chump-block (chumps die, attackers survive — no raise, no damage); kill exactly one attacker (raise opportunity, eat damage from the surviving attacker on the unblocked column); kill both attackers (clean defense but the over-engagement penalty loses the raise); Stealswap an attacker (premium acquisition, sacrifice your swap card). Condition tension: the "exactly one" rule punishes over-engagement. The player must *restrain* from clearing the board to keep the raise opportunity — Black-flavored: engagement is the resource, but restraint is the discipline. **Note:** the Hungry Crypt effect is sketched as a structure here as a placeholder. It wouldn't print well as a player card (the conditional auto-raise is too encounter-specific to want in a deck — see DESIGN_LESSONS.md principle 9). Final form is pending the war/peace location-text framework — the effect should live as the location's peace-mode text, not as a structure card.
 
 Per-biome, per-color, per-reward-type can be mixed. A *Cathedral Forge* (White+Red) is plausible — a stat-bump puzzle with a Resolve flavor (channels rather than instant). A *Cursed Bramble* (Green+Black) is a corrupted evolve that adds AND removes a card.
 
@@ -2108,7 +2064,7 @@ Per-color phase-doublers:
 Each doubling has rules implications worth naming explicitly:
 
 **Double combat (Red):**
-- Tempo initiative is **already spent** for creatures that fought in combat-1 (per the Tempo-spent principle). They fight again in combat-2 but at the back of Tempo order, or by whatever extra-combat ordering rule we define.
+- Creatures that fought in combat-1 fight again in combat-2 in normal Tempo order. The Tempo-spent principle that would have sent them to the back was retired 2026-11-26.
 - Creatures that died in combat-1 are gone for combat-2.
 - **Movement window between combat-1 and combat-2** is needed — players need to be able to redirect attackers/blockers given combat-1's outcome.
 - **No new commits between the combats** — there's no main phase between them, so combat-2 fights with the same revealed cards.
@@ -2158,7 +2114,7 @@ The phase-doubling mechanic is *the strongest expression* of the home-phase prin
 2. Gives each color a top-of-curve mythic-feeling card built around its identity.
 3. Creates cross-color combos worth designing around (a Black+White card that doubles upkeep *and* cleanup; a Red+Green card that doubles main *and* combat — proper aggressive tempo).
 
-**Pass 2 / v2+ work:** the rules implications (Tempo-spent across combats, no new commits between combats, etc.) need finalization before phase-doublers can be printed cleanly. The principle and the per-color card-class are captured here; the engine work waits until prototypes need it.
+**Pass 2 / v2+ work:** the rules implications (ordering across combats, no new commits between combats, etc.) need finalization before phase-doublers can be printed cleanly. The principle and the per-color card-class are captured here; the engine work waits until prototypes need it.
 
 ### Phase-bending — rearrange the phase order
 
@@ -2435,14 +2391,14 @@ A **mark** is a physical alteration to a specific card instance. The card itself
 
 **The marker is whoever applied the mark.** Either side can mark either side's cards. Player marks own card, opponent marks own card, player marks opponent's card, opponent marks player's card — all valid in any situation a card-effect can fire. Use cases: marking enemy cards as acquisition tools, marking own cards as defensive commitments (a marked card stays yours by mark even if it changes sides via other mechanics), and any combination as situations arise.
 
-**What a mark *does* is per-color, not universal.** Each color's mark has its own effect (Reroute redirects destination on leave-play; Convert flips sides on overheal-by-Force-this-turn; Red damage adds +1 to damage sources). Properties common across all marks are the ones in this section: per-instance, permanent, visible everywhere, marker-tied, exile on same-kind double-mark. The *effect* is per-color.
+**What a mark *does* is per-color, not universal.** Each color's mark has its own effect (Reroute redirects destination on leave-play; Convert flips sides on overheal-by-Durability-this-turn; Red damage adds +1 to damage sources). Properties common across all marks are the ones in this section: per-instance, permanent, visible everywhere, marker-tied, exile on same-kind double-mark. The *effect* is per-color.
 
 **Conflict resolution: same-kind double-mark = exile.** Two marks of the same kind on the same card — whether applied by both sides or by the same side twice — physically destroy the card. The card tears in half. It is exiled: gone from the run entirely, no triggers fire, no recursion can recover it. Different kinds of marks coexist on the same card without conflict.
 
 **Per-color marks (locked so far):**
 
 - **Green — Reroute mark.** When the marked card leaves play, its destination is redirected to the marker's piles, regardless of where the card is at that moment or who currently controls it. (See *Reroute (Green)*.) This destination-redirect rule is *specific to Reroute*, not a property of marks in general.
-- **White — Convert mark.** Marked card switches to the marker's side when overhealed by its Force value or more in a single turn. (See *Convert (White)*.)
+- **White — Convert mark.** Marked card switches to the marker's side when overhealed by its Durability or more in a single turn. (See *Convert (White)*.)
 - **Red — damage mark.** "Deals +1 damage." Universal: applies to every damage source on the card (combat damage, on-flip damage triggers, action damage, pierce, etc.). Red cheats damage by adding raw damage that bypasses the Force vocabulary discipline.
 - Black, Blue: design space, TBD.
 
@@ -2482,7 +2438,7 @@ Unlike Recruit or Convert (which require stat-presence cost-payment), stealswap 
 
 This is a unique cost-shape across the conversion verbs:
 - *Recruit* (Red): stat-presence cost (Force-superiority).
-- *Convert* (White): stat-presence cost (Resolve overheal + Force threshold).
+- *Convert* (White): stat-presence cost (Resolve overheal, Durability threshold).
 - *Reroute* (Green): temporal cost (delay until card leaves play).
 - *Research* (Blue): resource cost (Insight presence).
 - **Stealswap (Black): material cost — the swap card itself goes to the enemy.**
@@ -2553,7 +2509,7 @@ Each variant uses the core swap rules; the variation is in targeting condition a
 
 **Flavor:** salvation, redemption that endures. Whoever has been marked for conversion can be reclaimed by the marker, and reclaimed again, no matter how many times the enemy reclaims them back.
 
-**Mechanic.** Convert applies a Convert mark to a card (on either side). When that card is overhealed by its Force value or more in a single turn, it switches to the marker's side. The card joins the marker's piles permanently — same as any other acquisition.
+**Mechanic.** Convert applies a Convert mark to a card (on either side). When that card is overhealed by its Durability or more in a single turn, it switches to the marker's side. The card joins the marker's piles permanently — same as any other acquisition.
 
 **Overheal threshold is per-turn cumulative, not across turns.** Healing applied to the card across multiple turns doesn't add up. The trigger needs a single turn where total healing on that card exceeds its Force.
 

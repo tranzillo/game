@@ -14,6 +14,271 @@ Format:
 
 ---
 
+## 2026-11-29 — Ranged attacks fire from any row
+
+**Decision:** A ranged attack is not limited to the back row. The user (2026-11-29): "never was there a rule that you can't make range attacks from the front. it's just not part of the game, it was never discussed or suggested, it's just something you did silently." A ranged creature attacks from whatever row it is in, if its side has the ammo here. Melee still needs the front row. The Shortbow rule of 2026-11-27 is unchanged: a melee creature holding a Shortbow swings at its printed Force in the front row and shoots with the bow off the front row.
+
+**Why:** The back-row limit was never the user's rule. It was in the build contract (REBUILD_PLAN §26 and §30), the old ranged-combat entry in this log, and the engine's eligibility check since the rebuild, and Claude restated it per attack pattern on 2026-11-27. Claude then cited it as a rule and derived "nothing shoots in a one-row location" from it.
+
+**Built:** `patternUsableFrom` in `src/engine/combat-eligibility.ts` no longer checks the row for a printed ranged attack. Aimed Shot's shooter can be in any row. 665 tests pass.
+
+**Claude's build choice, not confirmed by the user:** a creature with a printed ranged attack that holds a Shortbow in the front row shoots once with its printed attack. The bow is in use only off the front row.
+
+**Alternatives considered:** none. This removes a rule that was never decided.
+
+**Supersedes:** 2026-11-27 *Build* items 10 and 13 where they say ranged fires from the back row; the "back-row ranged creatures" wording of the older ranged-combat entry; REBUILD_PLAN §26 and §30 (patched).
+
+---
+
+## 2026-11-27 — Starters as card packages; Tame Beast built alongside Briar Wolf; enemy summoner's home biome
+
+**Decision:**
+1. **Briar Wolf stays in the Green starter; Tame Beast is added** (Green: 15 cards). They are a story-telling card package: the Wolf is in the deck because the other very fast creatures worked together and knew how to capture it.
+2. **This sets the example for starters: card packages that work together mechanically and/or thematically.**
+3. **The enemy summoner starts at one of the exits, and the locations around that exit match the enemy deck's color.** The enemy summoner's identity, design, theme and name will eventually be tied to its deck color(s), and its own starting area reflects that identity just like the player's.
+4. **Build:** Tame Beast is `g16` in `data/green-content.ts`, a lingering (persistent) action with an `onPresent` subscription. The present-event dispatcher (`engine/triggers.ts`) now also walks action slots, so face-up lingering actions can watch flip-ups. When a Beast on the other side flips up here, a beat queued after the Beast's own flip-up beats moves it to a random empty creature slot on your side here (`acquireCardTo`), then Tame Beast exits. No room, or the Beast is already gone: Tame Beast fizzles (exits); the Beast is untouched. A tamed card is on your side, so encounter-end reclaim brings a real Beast into your deck; a token is torn up as usual. A multi-slot Beast fizzles for now (none exist).
+
+**Why:** the user's calls on the starter experience.
+
+**Supersedes:** item 6 of *Starting biome; biomes as stat-keyword location families; Tame Beast replaces Briar Wolf* (the Wolf is no longer replaced) and that entry's open question (the enemy summoner's color does tie to a biome).
+
+---
+
+## 2026-11-27 — Starting biome; biomes as stat-keyword location families; Tame Beast replaces Briar Wolf
+
+**Decision:**
+1. **The starter deck sets the home biome.** Choosing the Green/Tempo deck starts the run in the Tempo biome, at neutral encounters that accommodate the Green starter. Locations and the cards in them near the start are designed around that starter.
+2. **Biome is a tag per location, mixing further out.** As the player moves out, biomes become more random, and access to cards and the types of challenges shift. The player begins to encounter the enemy summoner as they move out; it will probably have a random color deck.
+3. **A biome is a family of locations built using a stat's keywords.** The Tempo biome is green forests full of beasts and natural-healing features, cave networks that change movement patterns, etc. Every color has different cards sitting in different locations expressing that stat identity, each themed to the color's tribes and themes in function, name and design.
+4. **Early encounters express the stat's identity and demonstrate synergy.** Green working ideas: locations combining Beast cards with text that adds Beast tokens and heals Beasts here; rules that mess with creature positioning and location positioning; stealth; card acquisition; showing the value of bleed; free triggers for cards.
+5. **"Location positioning"** means moving between locations and moving between spaces within a location. Swapping locations could be neat but is not planned.
+6. **Tame Beast (2T action) replaces Briar Wolf in the Green starter.** "Reroute the next Beast on the other side that flips up here to your side here." It is a Reroute: the Beast flips up on its own side, Tame Beast sees the flip and reroutes it to your side. If there's no room, Tame Beast fizzles; the Beast never does.
+7. **Beast acquisition is the gradient's example.** Early, Beast tokens generated on a trigger later in an encounter are the only realistic targets because of the action's Tempo requirement. Later, less predictable encounters put real Beast cards in play, and those enter the deck this way.
+
+**Why:** the starter experience should teach each stat's identity in its own biome before the run opens up.
+
+**Supersedes:** DESIGN *Run starts: biome-flavored starter pools* (choosing among ~3 biome-tagged starting nodes; the biome as purely aesthetic). The 2026-11-21 starter framework subsections in DESIGN were already retired by DECISIONS 2026-11-21 and are removed.
+
+**Open:** whether the enemy summoner's color ties to a biome.
+
+**Revisit when:** map generation is built (per-location biome tags, home-biome start, distance-based mixing, neutral-location pools per biome).
+
+---
+
+## 2026-11-27 — Shortbow: "gains a 1F ranged attack", sets Force off the front row
+
+**Decision:** Shortbow's text is "Equip. The wielder gains a 1F ranged attack." The bow's 1F overrides whatever is printed, per REBUILD §30 (ranged equipment sets Force). A creature contributes the Force it can bring to combat that turn. In the back row a bow-holder's Force *is* 1: the adjusted stat shown on the card, counted toward Force here, and dealt per shot. Force buffs don't change it. In the front row the same creature swings melee and has its printed Force back. The bow's attack also replaces a printed ranged attack (a Slinger with a bow shoots once, with the bow). Built as `weaponForce` in `engine/stats.ts`, applied inside `effectiveStat`.
+
+**Why:** the user's call, settling item 12 of the build entry below. The §30 contract was right; the first card text was wrong.
+
+**Alternatives considered:** the bow adds a ranged attack at the wielder's own Force (the first build). Rejected.
+
+**Supersedes:** item 12 of *2026-11-27 — Build: hazards (Throw Caltrops), Reroute, Shortbow, Aimed Shot*.
+
+---
+
+## 2026-11-27 — Build: hazards (Throw Caltrops), Reroute, Shortbow, Aimed Shot
+
+**Decision (build choices implementing the 2026-11-26 Green pool):**
+1. **Hazards are built** as a status on one creature slot of one side (`engine/hazards.ts`). They're public: both sides see them.
+2. **"Enter" fires a hazard in two places.** When a creature flips up (summoned into its slot), the hazard hits in its own beat before the creature's flip-up effects. When a creature moves in, the hazard fires on any move: its own queued move, or a forced one (Harrier, Bully).
+3. **A death a hazard causes uses the normal two-beat death.**
+4. **Being Recruited onto a hazarded slot does not count as entering it.** That move wasn't listed as a summon or a move.
+5. **Hazards last until the encounter ends.** They live on the encounter's per-location data, not on the node.
+6. **Caltrops picks a random empty slot that doesn't already have a hazard.** "Empty" means occupancy, so a face-down card blocks it. If there's no such slot, Caltrops fizzles.
+7. **Caltrops damage is its own damage kind ("hazard")** and never falls through to a summoner. Inert creatures take the damage but don't bleed. A creature the damage kills doesn't get bleed.
+8. **Reroute is a persistent action with a `reroute` flag** (`engine/reroute.ts`).
+   - **What it catches:** while it's face-up in your action slot, the next non-token card on the other side at that location to leave play goes to your discard pile. That includes any card type, so an enemy action resolving there counts.
+   - **When it leaves:** the moment it catches a card. So if a host is caught, its equipment detaching right after is not.
+   - **What it doesn't catch:** discarding from hand isn't leaving play, and equipment that fizzles at its flip never entered play.
+   - **The caught card:** its origin stays unchanged. It's yours because it's in your piles, the same way a Recruited creature is yours.
+9. **The death preview shows the Reroute destination**, so a creature about to be caught shows "discard".
+10. **Each attack pattern checks its own row.** Melee fires from the front row; ranged fires from the back row and needs ammo. Before this, a creature that could attack at all fired every pattern it had. So a melee creature holding a Shortbow swings in the front row and shoots in the back row, never both.
+11. **Ranged doesn't stack.** A creature fires at most one ranged pattern per combat, so a Slinger holding a Shortbow shoots once.
+12. **Shortbow adds a ranged pattern (1 ammo per shot) at the wielder's own Force**, per its card text. This differs from §30 *Equipment-set-Force for ranged equipment* (ranged equipment sets the wielder's Force), which isn't built. Open question.
+13. **Aimed Shot's shooter is a random creature of yours at that location that could fire a ranged pattern right now.** That is the combat rule: face-up, awake, back row, ammo available. It spends the ammo and targets and deals damage like a combat shot. A creature it damages and doesn't kill gets 1 bleed. Damage that falls through to the enemy summoner counts toward its retreat. With no such shooter, Aimed Shot does nothing.
+
+**Why:** the next shared rules for the Green pool (hazards, Reroute, ranged off combat), built on the existing slot, damage, bleed, leave-play, persistent-action and ranged/ammo primitives.
+
+**Revisit when:**
+- the AI should see hazards. It currently walks into them; it should probably avoid them when placing.
+- hazards should persist on the node between encounters.
+- Recruit landing on a hazard should count as entering.
+
+---
+
+## 2026-11-26 — Build: token tear-up, upkeep back, sleep ticks, stealth, bleed, left-play reset
+
+**Decision (build choices implementing existing rules):**
+1. **Tokens carry an `isToken` flag**, separate from origin. Origin stays immutable provenance; "biome" origin no longer doubles as the token marker. At encounter end, after both sides shuffle everything into their decks, every token is torn up (trash), wherever it is (§29). The Academy's transcription window (not built) slots in between.
+2. **Upkeep is back.** Encounters and turns start at upkeep, per §28. The contract's auto-advance (step 2: advance when no legal plays remain) is built but enabled for upkeep only, so an empty upkeep passes on its own instead of costing a click. Other phases still wait for the player.
+3. **Sleep counters tick at the end of cleanup**, as sleep.ts always specified. The tick was never wired, so sleeping creatures never woke.
+4. **Face-down cards on the board show to the side they're on, not by origin.** A recruited creature replayed face-down was rendered as an unknown card to its new owner.
+5. **Stealth is built as "flip face-down" only.** The re-flip chip goes into a deferred queue released when the next play window closes. So a card stealthed during a flip flips at the next phase's flip, and a card flips at most once per phase. Chips that never flip (the encounter ended first) are dropped at encounter end.
+6. **Bleed is built as the "lower max" version.** Each stack lowers max Durability by 1 and clamps current Durability down to it. Max 0 kills. Inert can't bleed.
+7. **Leaving play now resets Durability and bleed.** Leaving play, the encounter-end reclaim and the cleared-location discard all reset them. Before this, a creature that died came back from the deck at 0 Durability, and damaged creatures stayed damaged.
+8. **Forced moves don't use up the moved creature's one move per turn**, matching the 2026-11-26 Green decision. Bully's push used to.
+9. **Beast is built:** no Insight gain, no equipment. Piloting comes with vehicles.
+10. **Forage's escalating cost is removed from the engine,** per the Green pool's flat +2.
+11. **Pathfinder ("can move an additional time each turn") is deferred.** The movement system allows one pending move per creature, main phase only.
+
+**Why:** the shared-rules build pass. Items 1, 3 and 4 fixed real gaps between the rules and the code.
+
+**Revisit when:** auto-advance should cover more phases (the contract says all windows), once it's clear it doesn't rush the player.
+
+---
+
+## 2026-11-26 — Equipment: one per host; no Durability; commit flow built
+
+**Decision:**
+1. **One piece of equipment per host.** Attached, face-down and pending equipment all count. A second piece reaching an occupied host at flip fizzles.
+2. **Equipment does not add Durability.** Adding Durability directly is too messy. Wood Shield (+2 Durability) is deferred until a more intuitive design exists.
+3. **Built: the equipment commit flow** (player and AI), per §29. The player selects equipment and then a face-up creature on their side. It's pending until the play window closes, commits face-down against the host, and attaches at flip. It fizzles to the junkyard if the host is gone, face-down, Inert, or already holding equipment. The AI picks its face-up creature with the most Force. Hosts are creatures only until structure equipment exists.
+
+**Why:** the cap matches §29's "host with an available equipment slot" and the v0 prototype's cap of 1. The Durability floor (2026-11-21 item 3) existed only to patch Wood Shield's Durability grant; dropping the grant removes the need for it.
+
+**Supersedes:** 2026-11-21 *Red starter; draw-first; …* item 3 (equipment Durability floor).
+
+---
+
+## 2026-11-26 — Green pool; stealth; Tempo-spent retired; stat-limitation keywords
+
+**Decision (cluster):**
+
+1. **Green starter (14 singletons):** see CARD_DESIGN.md *Green pool*.
+   - Green moves everyone.
+   - Rebels stealth so creatures that move enemies re-fire.
+   - Hazards and bleed pay off displacement.
+   - Ranged + ammo, with Supply Depot as the run-building structure.
+   - Reroute is acquisition: the next non-token card on the other side here to leave play goes to your discard.
+   - Cut: Sapper, Saboteur, Explosive Trap, Shove.
+2. **Stealth just flips a card face-down.** Everything else is the normal rules. It flips up at the next phase's flip. A card stealthed during a flip waits for the next phase's flip (atomic, not iterative). So a card flips at most once per phase.
+3. **The Tempo-spent principle is retired.** It existed to stop loops of cards flipping each other within a phase. The phase structure now handles that. Re-flipped cards take their normal Tempo position. DESIGN.md passages updated.
+4. **Forced moves** don't use the moved creature's one move per turn.
+5. **Card-presence conditions** ("a ranged creature on your side here", Aimed Shot) are effect conditions. The card does nothing without one. They aren't requirements.
+6. **Stat-limitation keywords:** Inert is the first.
+   - Planned: Beast (no Insight gain, no equipping, no piloting, …) and Zombie (can't have or gain Tempo/Insight/Resolve).
+   - These are rules keywords, separate from tribal types. Wolf is a type, Beast a keyword.
+7. **Names and tags.** Tribes are real types (Rebel, Wolf, goblin, ogre). Unaffiliated creatures get generic, evocative names (Pathfinder). Words like hermit or druid align the vision but aren't types.
+8. **Goblin Bully cut from Red.** Repositioning belongs to Tempo. A second TBD goblin takes the slot.
+
+**Why:** Shaping the Green starter against the refined stat identities. The old Green designs (trap AoE, Force requirements, the slice's plain bodies) didn't fit. The rule clarifications came out of that pass.
+
+**Supersedes:** the Tempo-spent principle (2026-04-29 *Action card type rename + resolution mechanics*, item 5). The iterative-vs-atomic re-flip open question (resolved: atomic). The slice-era Green starter (G1–G6). Goblin Bully in the 2026-11-21 Red starter.
+
+**Alternatives considered:** Shove as a basic action that moves an enemy (too basic, not Tempo-themed). Grove Druid / Hermit naming (implied tribes we don't want).
+
+---
+
+## 2026-11-26 — Stat identities: damage types, day-phases, negative stats, bleed
+
+**Decision (cluster), captured in REBUILD_PLAN §26 *Stat identities* and §28:**
+
+1. **Damage types per stat (flavor for now):**
+   - Force: fire and explosions (not magic).
+   - Tempo: bleed.
+   - Insight: water/ice magic.
+   - Resolve: lightning, divine weather (prayer payoffs).
+   - Spite: poison, ticking on upkeep.
+   
+   Resistance and weakness are not planned for now.
+2. **A turn is one day; each phase is a time of day tied to a stat:**
+   - Upkeep: daybreak, Spite.
+   - Draw: morning, Insight.
+   - Main: midday, Tempo.
+   - Combat: evening, Force.
+   - Cleanup (also called discard): midnight, Resolve.
+3. **Negative stats have outcomes:**
+   - Force and Spite restore Durability, never above max.
+   - Tempo ensures going last in main and in combat.
+   - Insight draws fewer cards.
+   - Resolve tears up the leftmost N cards instead of discarding them. Keep this rare, on narrow cards.
+4. **Bleed:** stacks last until the card leaves play, and max Durability 0 means the creature dies. Try the simpler version first: each stack lowers max Durability. The alternative: stacks cap Durability below an unchanged max, so it can't be restored above the cap. That would block overheal, making bleed a counter to Convert rather than a synergy. Undecided.
+5. **Inert** creatures can't have bleed or poison applied.
+   - **Poison:** each upkeep tick removes 1 Durability, then removes one stack. Stacks add duration; damage is always 1 unless another card in play changes it.
+   - **The verb follows the sign.** At 0 Force a creature doesn't attack. Negative Force still attacks, as **aid**: it restores Durability instead of lowering it. Negative Spite is **forgiveness**: when this creature is attacked in melee, the attacker's Durability is restored by the negative value. Restoring never goes above max. Attack and aid are different events: attack triggers don't fire on aid.
+   - **Negative values count in location totals** (intended). Requirements can be upper bounds (a prayer needing −1 or less Force here).
+   - **Aid falls through to the summoner** (tentative). Possible win route: overheal the enemy summoner by its max life in one turn and it concedes. This is Convert (Resolve's acquisition verb) applied to the summoner.
+   - **Convert's threshold is Durability, not Force.** It used to be overheal ≥ the card's Force. Now it's overheal ≥ its Durability in a single turn. As written, non-Red creatures (low Force) were too easy to convert. This also matches the summoner case (overheal by max life). Supersedes the Force threshold in 2026-05-09 *Convert (White) defined*. Watch for mixed boards that stall, damaging and healing with no change in board state.
+6. **Spite is unchanged.** Its identity is passive (waiting, outlasting), consistent with thorns.
+7. **Cards get re-checked against the identities** as each starter is built:
+   - Spark becomes an ice-themed card (working name Ice Bolt).
+   - Flame Keeper (fire on a Blue card) and Explosive Trap (explosions on a Green card) need reworking.
+   - Green might get Razor Wire (bleed) in place of trap AoE.
+
+**Why:** The stat identities had gotten muddled. Pinning each stat to one damage type, one phase and one negative-value outcome keeps them distinct. Negative values give stat-reduction effects a logical, interesting result instead of a floor at 0.
+
+**Alternatives considered:** typed damage with resistances and weaknesses (neat, not for now).
+
+---
+
+## 2026-11-26 — Draw-first reverted; Rally goes back to design
+
+**Decision:** The draw phase goes back to the uniform §28 shape: play window → flip → draw. Rally, as written ("Gain 1 Force here this turn"), is up for redesign.
+
+**Why:** The turn structure stopping a card like Rally from working is a feature, not a gap. A temporary-stat action that lets you play creatures that same turn makes ramp too easy and too dull. Under the uniform shape, the play windows before main only hold cards kept over from the previous turn, and keeping cards is what Resolve buys. That gives Resolve appeal for any deck, the same way every deck wants some Insight for draws. This isn't a rule against stat-granting actions: actions can still raise stats for other actions (combat/cleanup), and that's fine.
+
+**Supersedes:** item 1 of 2026-11-21 *Red starter; draw-first* (the draw phase draws first). The rest of that entry stands.
+
+**Alternatives considered:** keep draw-first and keep Rally (rejected for the reasons above).
+
+---
+
+## 2026-11-21 — Red starter; draw-first; "connected"; equipment Durability floor
+
+**Decision (cluster):**
+
+1. **Draw phase draws first.** The draw phase is **draw → play window → flip**; every other phase keeps the §28 shape (play window → flip → substantive). Found while designing Rally: with cleanup discarding the whole hand (no Resolve), upkeep skipped, and the draw-phase window opening *before* the draw, nothing could ever be cast before main — so no pre-main setup (Rally for same-turn creatures, Study feeding Scholar before main) was possible. Drawing first gives the fresh hand a pre-main window.
+2. **"Connected"** is the working name for the supply-line concept. A structure is connected to the current encounter's locations if it sits on one of them, or on a node along your traveled path. Connection never breaks; you can build at a location that ends up off your path. Used by Academy (Blue) and Training Grounds (Red) — each color's run-building structure.
+3. **Equipment leaving play can't lower a creature's Durability below 1.** (Wood Shield.)
+4. **Real structures vs token structures.** Real structures stay on the map at encounter end and never return to your deck (§29) — they're map investments (Academy, Training Grounds). Token structures are torn up at encounter end like all tokens — encounter-only help. Warbanner's problem (good, but gone from your deck after one play) is why Red's starter gets Rally instead.
+5. **Red starter (14 singletons, 13 named):** see CARD_DESIGN.md *Red pool*. Recruit checks Force at resolve; Bombardment damages a creature on the other side; Ogre Challenger's reverse-buff is dropped; Training Grounds affects creatures on your side.
+6. **Multi-location reframes conditional cards.** "Lone champion vs warband" is the wrong question — you can't go all-in on one plan at one location. Each conditional card wants a location state (alone / crowded / contested / damaged), and the puzzle is assigning cards to locations each turn.
+
+**Why:** Rally exposed a structural gap in the turn; the other items came out of the Red starter pass.
+
+**Supersedes:** §28's uniform phase shape for the draw phase. The Red starter/reward pools in CARD_DESIGN.md (Brawler, Orc Bruiser, Proof of the Champion, Warbanner, Goblin Pike leave the starter).
+
+**Alternatives considered:** a second play window inside main; drawing at end of turn (both bigger changes than reordering one phase).
+
+**Open:** the goblin replacing Orc Bruiser; reinstating upkeep (still skipped in code — slice shortcut).
+
+---
+
+## 2026-11-21 — Blue rebuild: tokens, copying, Recall, Transcribe; effect-duration + templating rules; Inert; "requirements"
+
+**Context:** Designing the Blue starter list for the deck-selection menu. The working process principle (user, this session): *everything is experimentation; when an inconsistency or a not-working planned feature turns up, adjust the rules, docs and systems in concert, and delete or edit outdated material rather than leaving it.*
+
+**Decision (cluster):**
+
+1. **Continuous effects live only while their source is in play.** An action with a duration ("until the end of turn") or a printed timing trigger ("at the beginning of your next turn") flips up and sits face-up in its slot until the effect expires / the action actually resolves. Card text never says "stays in play" — it is implied by the duration. If the card is removed from play early, the effect stops (e.g. Stifle removed mid-turn → the face-down actions it held flip at the next opportunity). This is distinct from *applied* effects (a debuff that has landed lives on its target after the source is gone). Lingering actions use the existing `persistent` action shape.
+2. **No side word = both sides.** The absence of "friendly"/"opposing"/"your"/"the other side" in card text means both sides. "Everywhere" = all locations in play, both sides.
+3. **"Flips up" is the trigger word — deliberately not "enters".** Cards are on the table when they flip; a card can flip up and down several times while staying on the board, so "enters" is ambiguous. Flip-up effects fire on every flip-up. All cards flip up when they come into play. (Full card-text templating is postponed.)
+4. **All tokens are torn up at encounter end.** Every token anywhere (board, hand, deck, discard, piles) is torn up when the encounter ends. Encounter-end order: all cards shuffle into the deck → **transcription window** (Academy) → all tokens are torn up. Tokens never cross encounters.
+5. **Created token copies always go to the discard pile** (consistency rule). Applies to every effect that creates a token card into a pile (Historian, Archive, Notebook, Spellbook, Flame/Font Keeper's spell tokens). Tokens summoned directly onto the board still go to the board.
+6. **All tokens have requirements**, because many end up in hand rather than on the board. Elemental tokens start at 1 Force.
+7. **Blue copies from either side.** Copy effects can hit either side's cards. Historian copies **any card type**, not just actions.
+8. **Recall (Blue action, 1 Insight) is a transform, not a token.** When Recall flips up it picks a random action from the Past (weighted by entries) among those whose requirements you meet at that location at that moment (a filter at flip, not a second cost check), and becomes that action — its text applies as if it were the original card until Recall leaves play, when it becomes Recall again. Recall never picks Recall. The Past records **the action it became**; "Recall" never appears in the Past, which makes Recall loops impossible by construction. Recall reaches the **whole-run** Past (experiment — harder to recall the same strong action repeatedly).
+9. **Transcribe (Blue's acquisition verb) via the Academy.** Academy (structure, 2 Insight): in the encounter-end transcription window, if the Academy is connected to a location in the encounter, transcribe a random token you own into a permanent (real) copy in your deck. Transcribing destroys the token immediately, so multiple Academies stack without ever doubling up on one token. "Connected" never breaks, but you can build at a location that isn't on the path you end up traveling. This is the first card built on the supply-line / control idea.
+10. **Inert:** no stats printed on the card (Durability is not a stat and is still printed — e.g. Mana Rock 8D), and the creature cannot gain stats, use (be equipped with) equipment, pilot vehicles, etc. Both "no stats" and "can't gain them."
+11. **"Requirements", not "costs".** Nothing is paid; you just meet the requirements. Docs and code move to "requirements".
+
+**Why:** The Blue list (tokens of Study/Spark, Historian, Archive, Stifle, Recall) needed explicit lifecycle rules for tokens and lingering actions; several of these were working assumptions that had never been written down. Tearing tokens up at encounter end keeps token engines from bloating the run deck, and opens the exact gap Blue's acquisition verb fills: Transcribe turns a token permanent. That creates the intended play pattern — make a token of something strong, then play the rest of the encounter around *not* casting it while clearing every other token out of your deck; in a hard fight, cast it now as a one-shot or hold it for the shot at a real copy.
+
+**Supersedes:**
+- 2026-05-05 Blue three-vector decision's **enemy-only** copy triggering (Spellbook / Forbidden Library) — copying now hits either side. The old Spellbook / Forbidden Library / Archeological Expedition / old Archive cards are retired.
+- 2026-05-22 **Recall** as a premium-reserved keyword that triggers a Past action ignoring requirements — Recall is now a 1-Insight transform action filtered by the requirements you meet.
+- The 2026-05-22 Magus of Echoes "token copy to discard" printing is subsumed by Historian.
+- REBUILD_PLAN §26's "Inert: base stats stay; bonuses filtered" — Inert cards have no stats at all.
+
+**Alternatives considered:** tokens surviving encounters and joining piles (rejected — token engines would grow the run deck every turn); token copies going to hand or deck depending on card (rejected — one destination for consistency); Recall creating a token copy (rejected — confusing; transform keeps it a real card that never feeds token payoffs); allowing two Academies to transcribe the same token (rejected — transcribing destroys the token).
+
+**Open:** how each color adds real cards of each card type to its deck (card acquisition across colors is unsolved — all colors need to acquire different card types). Card-text templating pass ("memory" as a term, etc.).
+
+**Starter decks (same session):** singletons (no duplicates), 12–16 cards, starting small (12–14) for easier balancing. Blue starter (14) agreed — see CARD_DESIGN.md *Blue pool*.
+
+---
+
 ## 2026-06-26 — Face-down cards: occupancy ≠ targetability (two axes); shared targeting primitives
 
 **Decision (cluster, from a playtest-trace debugging session):** A committed **face-down** card sits in its slot but has NOT entered play. Two distinct, independently-correct rules govern it — and conflating them under one check is a bug source:

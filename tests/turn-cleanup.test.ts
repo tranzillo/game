@@ -15,6 +15,26 @@ import {
 beforeEach(resetEngine);
 
 describe("startNewTurn — per-turn cleanup (2026-06-12 audit fixes)", () => {
+  it("starts the next turn at upkeep (REBUILD §28 — upkeep reinstated 2026-11-26)", () => {
+    const state = makeSingleLocationState();
+    state.currentEncounter!.phase = "cleanup";
+    startNewTurn(state);
+    expect(state.currentEncounter!.phase).toBe("upkeep");
+    expect(state.currentEncounter!.turn).toBe(2);
+  });
+
+  it("ticks sleep counters down by one", () => {
+    registerCreatureDef("c");
+    const state = makeSingleLocationState();
+    const card = getCard(state.cards, spawn(state, "c"));
+    card.sleepCounter = 2;
+    startNewTurn(state);
+    expect(card.sleepCounter).toBe(1);
+    startNewTurn(state);
+    startNewTurn(state);
+    expect(card.sleepCounter).toBe(0);
+  });
+
   it("reverts turn-scoped buffs (\"+X this turn\" expires)", () => {
     registerCreatureDef("c", { force: 1 });
     const state = makeSingleLocationState();
@@ -77,22 +97,5 @@ describe("startNewTurn — per-turn cleanup (2026-06-12 audit fixes)", () => {
     startNewTurn(state); // clears movedThisTurn; turns now start at the draw phase
     state.currentEncounter!.phase = "main"; // advance to a move-legal phase
     expect(moveCreature({ state, card, side: "player", loc: "L0", toPositions: ["r0c0"] })).toBe("ok");
-  });
-
-  it("resets actionsThisTurn on both sides", () => {
-    const state = makeSingleLocationState();
-    state.currentEncounter!.playerSide.actionsThisTurn = 3;
-    state.currentEncounter!.aiSide = {
-      deck: [],
-      hand: [],
-      discard: [],
-      graveyard: [],
-      junkyard: [],
-      durability: 10,
-      actionsThisTurn: 2,
-    };
-    startNewTurn(state);
-    expect(state.currentEncounter!.playerSide.actionsThisTurn).toBe(0);
-    expect(state.currentEncounter!.aiSide!.actionsThisTurn).toBe(0);
   });
 });

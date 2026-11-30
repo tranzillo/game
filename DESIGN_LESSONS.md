@@ -46,11 +46,6 @@ The end-of-cleanup version is the design — the trigger position *is* the power
 
 The single most important principle for interesting encounters: **independent additive effects produce flat encounters that read as menus.** Effects whose conditions *conflict* force real decisions.
 
-Worked examples (all in `DESIGN.md → puzzle archetype matrix`):
-
-- **Smith's Workshop:** Apprentice triggers at end of combat *if alive*; Forge triggers at end of cleanup *if exactly one creature is here*. Apprentice's survival enables one trigger but disables the other. Killing the Apprentice does the reverse. Threading both is a narrow window.
-- **Forest Glade:** Trail Marker applies Reroute marks *post-combat*. Creatures that died during combat aren't "here" to be marked. This protects chump chaff and forces thinning onto valuable survivors.
-- **Cursed Ground:** Hungry Crypt triggers if *exactly one* creature died on the relevant side. Punishes over-engagement — player must restrain from clearing the board.
 
 **The pattern:** same cards with tighter conditions reshape the encounter without adding elements. Sharp conditions > more cards.
 
@@ -82,7 +77,6 @@ Location text is where context-bound and overpowered effects can live without en
 
 **Diagnostic when sketching a structure (or any card) for a neutral encounter:** can a player meaningfully play this card in their own deck via the normal flow? If no, reframe as location text.
 
-A worked counter-example: *Hungry Crypt* (sketched in Cursed Ground): "if exactly one creature on your side died this turn, raise it as a Brute." On a player card, this is either useless (player creatures dying triggers an enemy-side raise — bad for the player) or too narrow (the "exactly one" condition is encounter-specific). Should be location text, not a structure card.
 
 **Two failure modes of "shouldn't print":**
 

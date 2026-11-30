@@ -139,7 +139,6 @@ describe("applyDamage — fall-through to summoner", () => {
       graveyard: [],
       junkyard: [],
       durability: 10,
-      actionsThisTurn: 0,
     };
 
     const result = applyDamage({
@@ -205,7 +204,7 @@ describe("applyDamage — emits a 'damage' event for every call (outcome logging
   function aiWithDurability(state: ReturnType<typeof makeSingleLocationState>, d: number) {
     state.currentEncounter!.aiSide = {
       deck: [], hand: [], discard: [], graveyard: [], junkyard: [],
-      durability: d, actionsThisTurn: 0,
+      durability: d,
     };
   }
 
@@ -254,7 +253,7 @@ describe("combat: a face-down card across is treated as an empty slot → fall-t
     const state = makeSingleLocationState();
     state.currentEncounter!.aiSide = {
       deck: [], hand: [], discard: [], graveyard: [], junkyard: [],
-      durability: 10, actionsThisTurn: 0,
+      durability: 10,
     };
     const attacker = getCard(state.cards, spawn(state, "atk"));
     const facedown = getCard(state.cards, spawn(state, "foe", "aiDeck"));
@@ -288,7 +287,6 @@ describe("applyMultiTargetEmpty", () => {
       graveyard: [],
       junkyard: [],
       durability: 8,
-      actionsThisTurn: 0,
     };
 
     const result = applyMultiTargetEmpty(state, 2, "ai");
@@ -518,7 +516,6 @@ describe("applyDamage — Spite thorns", () => {
       graveyard: [],
       junkyard: [],
       durability: 10,
-      actionsThisTurn: 0,
     };
     // Place a Spite-printing AI creature in back row (it's not eligible to defend, but contributes
     // to location Spite total). Actually for this test simpler: put a Spite creature face-up but
@@ -626,7 +623,6 @@ describe("applyScopedDamage — multi-location resolution per §30", () => {
       graveyard: [],
       junkyard: [],
       durability: 10,
-      actionsThisTurn: 0,
     };
     // No creatures on AI side — both locations should fall through.
     const results = applyScopedDamage({
@@ -654,7 +650,6 @@ describe("applyScopedDamage — multi-location resolution per §30", () => {
       graveyard: [],
       junkyard: [],
       durability: 10,
-      actionsThisTurn: 0,
     };
     const c = getCard(state.cards, spawn(state, "c", "biome"));
     placeAt(state, "ai", "L0", "creature", ["r0c0"], c, false);

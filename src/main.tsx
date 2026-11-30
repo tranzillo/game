@@ -21,7 +21,7 @@ registerRedContent();
 registerGreenContent();
 // Register location texts (§34 slice 4 — ogreHideaway; locP1/locP2 ports deferred).
 registerLocationContent();
-// Register slice content (Spark, Vengeful Watcher — confirmed real content).
+// Register slice content (Ice Bolt — defKey "spark" — and Vengeful Watcher).
 registerSliceContent();
 
 const rootEl = document.getElementById("root");

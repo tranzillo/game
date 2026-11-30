@@ -89,7 +89,6 @@ export function freshSideState(): SideState {
     graveyard: [],
     junkyard: [],
     durability: 20, // v1 default; Phase L will read from run config
-    actionsThisTurn: 0,
   };
 }
 
@@ -147,6 +146,7 @@ export function freshEncounterState(locationNodeIds: string[]): EncounterState {
       startOfPhase: [],
       midPhase: [],
       endOfPhase: [],
+      nextPhase: [],
     },
     moveResolutionQueue: [],
     resolvingChipId: null,

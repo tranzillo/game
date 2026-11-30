@@ -8,6 +8,8 @@ import { positionsOf } from "../engine/profile.ts";
 import { locationView } from "../engine/state.ts";
 import { revertTurnScopedBuffs } from "../engine/buffs.ts";
 import { resetMovedThisTurn } from "../engine/movement.ts";
+import { commitEquipmentFaceDown } from "../engine/equipment-commit.ts";
+import { tickSleep } from "../engine/sleep.ts";
 import type {
   GameState,
   PendingSlotMap,
@@ -84,6 +86,16 @@ export function commitPendingForAdvance(state: GameState): void {
         emitFutureChip(state, card, "player", loc, chipKind, posKey, null);
       }
     }
+
+    // Pending equipment (no slot — keyed by host instId, §29) commits face-down against its host.
+    // A host that died before the window closed still gets the chip; the equipment fizzles at flip.
+    for (const [hostKey, equipIds] of Object.entries(pending.equipment)) {
+      for (const equipId of equipIds) {
+        const equip = state.cards[equipId];
+        if (equip) commitEquipmentFaceDown(state, equip, "player", loc, Number(hostKey));
+      }
+      delete pending.equipment[Number(hostKey)];
+    }
   }
 }
 
@@ -109,19 +121,20 @@ export function popNextChipFromStartQueue(state: GameState): TimelineChip | null
  *  - skipAttackThisTurn clears
  *  - wokeInPhase clears (else "just woke this phase" false-positives across turns)
  *  - per-location movedThisTurn clears (one move per creature per turn)
- *  - actionsThisTurn resets on both sides
+ *  - sleep counters tick down by 1
  */
 export function startNewTurn(state: GameState): void {
   if (!state.currentEncounter) return;
   const enc = state.currentEncounter;
   enc.turn += 1;
   enc.firstSide = enc.firstSide === "player" ? "ai" : "player";
-  // Turns start at the draw phase (upkeep is skipped until upkeep substantive content exists —
-  // slice shortcut, documented). Draw fills the hand to 5 + Insight per the prototype.
-  enc.phase = "draw";
+  // Turns start at upkeep (daybreak, REBUILD §28). Draw then fills the hand to 5 + Insight.
+  enc.phase = "upkeep";
   enc.subPhase = "start";
 
   revertTurnScopedBuffs(state.cards);
+  // Sleep counters tick at the end of cleanup (sleep.ts) — i.e. here, between turns.
+  tickSleep(state.cards);
   for (const key of Object.keys(state.cards)) {
     const card = state.cards[Number(key)];
     if (!card) continue;
@@ -132,8 +145,6 @@ export function startNewTurn(state: GameState): void {
   for (const loc of enc.locationNodeIds) {
     resetMovedThisTurn(state, loc);
   }
-  enc.playerSide.actionsThisTurn = 0;
-  if (enc.aiSide) enc.aiSide.actionsThisTurn = 0;
 }
 
 // ---------- Slot map kind helpers ----------

@@ -14,12 +14,28 @@
 // dispatch point clearly marked.
 
 import { revertEncounterScopedBuffs } from "./buffs.ts";
+import { getCardDef } from "./cards.ts";
 import { detachEquipment } from "./equipment.ts";
 import { findCardLocation } from "./presence.ts";
 import { addCardToTrash, removeCardFromContainer } from "./marks.ts";
 import { routeOnLeavePlay, sendToPile, type LeavePlayReason, type PileTarget } from "./routing.ts";
 import { fireLeavePlayTrigger } from "./triggers.ts";
+import { discardUnflippedChips } from "./timeline.ts";
+import { findCatchingReroute } from "./reroute.ts";
+import { emit } from "./events.ts";
 import type { CardInstance, GameState, InstId, Side } from "./types.ts";
+
+/**
+ * Reset the in-play state a card shouldn't carry out of play: damage (Durability back to
+ * printed) and bleed. "Damage, durability, in-encounter buffs and debuffs all reset when cards
+ * leave play" (DESIGN). Called on every exit path: leavePlay, the encounter-end reclaim, and the
+ * cleared-location discard.
+ */
+export function resetLeftPlayState(card: CardInstance): void {
+  const def = getCardDef(card.defKey);
+  if (def.type === "creature" && def.durability != null) card.durability = def.durability;
+  delete card.bleed;
+}
 
 // Re-export for callers that don't want to dig into routing.ts
 export { routeOnLeavePlay, sendToPile, type LeavePlayReason, type PileTarget };
@@ -45,8 +61,23 @@ export function leavePlay(
   fromLoc: string,
   reason: LeavePlayReason,
 ): PileTarget {
-  // 1. Decide destination.
-  const target = routeOnLeavePlay(state, card, fromSide, fromLoc, reason);
+  // 1. Decide destination. A Reroute on the other side here catches this card: it goes to that
+  //    side's discard, and the Reroute leaves its slot now — before this card's equipment detaches
+  //    below, so only this card is caught ("the next card").
+  const caught = findCatchingReroute(state, card, fromSide, fromLoc, reason);
+  const target: PileTarget = caught
+    ? { kind: "sidePile", side: caught.side, zone: "discard" }
+    : routeOnLeavePlay(state, card, fromSide, fromLoc, reason);
+  if (caught) {
+    emit(state, "reroute", {
+      instId: card.instId,
+      rerouteInstId: caught.reroute.instId,
+      fromSide,
+      toSide: caught.side,
+      loc: fromLoc,
+    });
+    leavePlay(state, caught.reroute, caught.side, fromLoc, "actionResolved");
+  }
 
   // 2. Detach equipment attached to this card.
   if (card.equipment.length > 0) {
@@ -70,8 +101,9 @@ export function leavePlay(
     fireLeavePlayTrigger(state, card, fromSide, fromLoc, reason);
   }
 
-  // 4. Revert encounter-scoped buffs on the leaving card.
+  // 4. Revert encounter-scoped buffs on the leaving card; restore Durability, clear bleed.
   revertEncounterScopedBuffs(card);
+  resetLeftPlayState(card);
 
   // 5. Find the card's container and remove it.
   const location = findCardLocation(state, card.instId);
@@ -149,6 +181,8 @@ export function endEncounterPiles(state: GameState): void {
     for (const id of ids) reclaimOneCardToDeck(state, side, id);
     finishReclaim(state, side);
   }
+  tearUpAllTokens(state);
+  discardUnflippedChips(state);
 }
 
 /**
@@ -186,6 +220,11 @@ export function collectEncounterEndReclaim(state: GameState, side: Side): InstId
       for (const equipId of card.equipment) reclaim.push(equipId);
     }
   }
+  // Equipment committed face-down but not yet flipped (the encounter can end mid-flip, e.g. a
+  // summoner killed by an earlier chip in the same flip).
+  for (const card of Object.values(state.cards)) {
+    if (card.equipCommit?.side === side && !reclaim.includes(card.instId)) reclaim.push(card.instId);
+  }
   return reclaim;
 }
 
@@ -222,8 +261,30 @@ export function reclaimOneCardToDeck(state: GameState, side: Side, id: InstId): 
   card.slots = [];
   card.equipment = [];
   if (card.attachedTo != null) delete card.attachedTo;
+  if (card.equipCommit != null) delete card.equipCommit;
+  resetLeftPlayState(card);
   writeBackPersistentState(state, id);
   if (!sideState.deck.includes(id)) sideState.deck.push(id);
+}
+
+/**
+ * Tear up every token (REBUILD §29 encounter-end resolution, step 3): wherever it is — in play
+ * on either side at any node, in any side pile or deck, in a location pile — it's exiled to the
+ * trash. Runs after both sides have shuffled everything into their decks (step 1); the Academy
+ * transcription window (step 2, not built yet) goes between the two. Returns the torn-up ids.
+ */
+export function tearUpAllTokens(state: GameState): InstId[] {
+  const torn: InstId[] = [];
+  for (const card of Object.values(state.cards)) {
+    if (!card.isToken || state.trash.includes(card.instId)) continue;
+    if (card.attachedTo != null) detachEquipment(state.cards, card);
+    const location = findCardLocation(state, card.instId);
+    if (location) removeCardFromContainer(state, card, location);
+    card.slots = [];
+    addCardToTrash(state, card);
+    torn.push(card.instId);
+  }
+  return torn;
 }
 
 /**

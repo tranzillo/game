@@ -62,6 +62,7 @@ export function emitFutureChip(
   kind: ChipKind,
   posKey: PositionKey | null,
   hostInstId: InstId | null,
+  opts: { deferToNextPhase?: boolean } = {},
 ): TimelineChip {
   const enc = state.currentEncounter;
   if (!enc) {
@@ -85,7 +86,8 @@ export function emitFutureChip(
     ...(hostInstId != null ? { hostInstId } : {}),
   };
   state.timeline.push(chip);
-  routeChipToActiveSubPhaseQueue(enc, chip);
+  if (opts.deferToNextPhase) enc.flipQueues.nextPhase.push(chip);
+  else routeChipToActiveSubPhaseQueue(enc, chip);
   return chip;
 }
 
@@ -214,7 +216,7 @@ export function markChipResolved(state: GameState, chip: TimelineChip): void {
 }
 
 function removeChipFromAllSubPhaseQueues(enc: EncounterState, chipId: number): void {
-  for (const queueName of ["startOfPhase", "midPhase", "endOfPhase"] as const) {
+  for (const queueName of ["startOfPhase", "midPhase", "endOfPhase", "nextPhase"] as const) {
     const queue = enc.flipQueues[queueName];
     const idx = queue.findIndex((c) => c.chipId === chipId);
     if (idx !== -1) queue.splice(idx, 1);
@@ -232,10 +234,38 @@ export function removeChipForCard(state: GameState, cardInstId: InstId): void {
   state.timeline = state.timeline.filter((c) => c.cardInstId !== cardInstId);
   if (!state.currentEncounter) return;
   const enc = state.currentEncounter;
-  for (const queueName of ["startOfPhase", "midPhase", "endOfPhase"] as const) {
+  for (const queueName of ["startOfPhase", "midPhase", "endOfPhase", "nextPhase"] as const) {
     enc.flipQueues[queueName] = enc.flipQueues[queueName].filter(
       (c) => c.cardInstId !== cardInstId,
     );
+  }
+}
+
+/**
+ * A play window is closing: chips deferred from the previous phase's flip (stealthed cards) join
+ * this phase's flip queue. Returns how many were released.
+ */
+export function releaseDeferredChips(state: GameState): number {
+  const enc = state.currentEncounter;
+  if (!enc || enc.flipQueues.nextPhase.length === 0) return 0;
+  const n = enc.flipQueues.nextPhase.length;
+  enc.flipQueues.startOfPhase.push(...enc.flipQueues.nextPhase);
+  enc.flipQueues.nextPhase = [];
+  return n;
+}
+
+/**
+ * Encounter end: drop this encounter's chips that never flipped (e.g. a card stealthed in the
+ * last flip, waiting for a phase that won't come). They'd otherwise sit in the Future forever.
+ */
+export function discardUnflippedChips(state: GameState): void {
+  const enc = state.currentEncounter;
+  if (!enc) return;
+  state.timeline = state.timeline.filter(
+    (c) => !(c.state === "future" && c.encounter === enc.encounterNo),
+  );
+  for (const queueName of ["startOfPhase", "midPhase", "endOfPhase", "nextPhase"] as const) {
+    enc.flipQueues[queueName] = [];
   }
 }
 

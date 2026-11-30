@@ -1,6 +1,6 @@
 // Slice controls — Start run / Advance Phase / speed.
 
-import { actionStartRun } from "../../store/actions.ts";
+import { actionReturnToDeckSelect } from "../../store/actions.ts";
 import { actionAdvancePhase } from "../../store/orchestrator.ts";
 import { isPlaying, setSpeed, getSpeed } from "../../engine/scheduler.ts";
 
@@ -49,8 +49,8 @@ export function Controls({
         </div>
       )}
       {!hasEncounter ? (
-        <button onClick={() => actionStartRun()} style={btn}>
-          Start run
+        <button onClick={() => actionReturnToDeckSelect()} style={btn}>
+          Choose deck
         </button>
       ) : (
         <button

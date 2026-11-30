@@ -30,7 +30,7 @@ describe("g3 Rebel Sapper — deathwish drops Explosive Trap", () => {
   });
 });
 
-describe("g4 Rebel Slinger — ranged", () => {
+describe("g4 Slinger — ranged", () => {
   it("has a ranged attack pattern with ammoCost 1", () => {
     const def = getCardDef("g4");
     expect(def.attackPatterns?.length).toBe(1);
@@ -121,7 +121,7 @@ describe("g_trap Explosive Trap — token def", () => {
   });
 });
 
-describe("g6 Forage — ammo + escalating counter", () => {
+describe("g6 Forage — ammo", () => {
   it("handler runs without throwing", () => {
     const state = makeSingleLocationState();
     const forage = getCard(state.cards, spawn(state, "g6"));

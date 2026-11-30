@@ -16,26 +16,43 @@ import { getCardDef } from "./cards.ts";
 import { evaluateCost } from "./costs.ts";
 import { isAiPresentAt } from "./presence.ts";
 import { positionsOf } from "./profile.ts";
-import type { CardInstance, GameState, PositionKey, SlotKind } from "./types.ts";
-
-export interface AiPlay {
-  card: CardInstance;
-  loc: string;
-  kind: SlotKind;
-  pos: PositionKey;
-  score: number;
-}
+import { canCommitEquipment, equipHostsAt } from "./equipment-commit.ts";
+import { effectiveStat } from "./stats.ts";
+import type { CardInstance, GameState, InstId, PositionKey, SlotKind } from "./types.ts";
 
 /**
- * The kind of slot a card occupies. Equipment has no AI commit flow yet (mirrors the player's
- * isCardPlayable, which also excludes equipment).
+ * One AI commit. Slot cards carry `pos`; equipment has no slot (§29) and carries `hostInstId`
+ * instead (kind "equipment", pos null).
  */
+export type AiPlay =
+  | { card: CardInstance; loc: string; kind: SlotKind; pos: PositionKey; score: number }
+  | { card: CardInstance; loc: string; kind: "equipment"; pos: null; hostInstId: InstId; score: number };
+
+/** The kind of slot a card occupies; null for equipment (which goes on a host instead). */
 function slotKindOf(card: CardInstance): SlotKind | null {
   const t = getCardDef(card.defKey).type;
   if (t === "creature") return "creature";
   if (t === "structure") return "structure";
   if (t === "action") return "action";
-  return null; // equipment — deferred
+  return null; // equipment — host-targeted, see scoreAiEquip
+}
+
+/**
+ * Minimal equipment scorer: requirements weight like other plays, and prefer the host with the
+ * most Force (the wielder that hits hardest). One piece per host is enforced by
+ * canCommitEquipment, not here.
+ */
+export function scoreAiEquip(
+  state: GameState,
+  equip: CardInstance,
+  host: CardInstance,
+  loc: string,
+): number {
+  const def = getCardDef(equip.defKey);
+  let score = 1;
+  for (const c of def.costs) score += (c.kind === "absolute" ? c.amount : 1) * 2;
+  score += Math.max(0, effectiveStat(state, host, "ai", loc, "force"));
+  return score;
 }
 
 /**
@@ -134,7 +151,21 @@ export function aiPickBestPlay(state: GameState): AiPlay | null {
     const card = state.cards[instId];
     if (!card) continue;
     const kind = slotKindOf(card);
-    if (kind == null) continue; // equipment etc. — no AI commit flow yet
+    if (kind == null) {
+      // Equipment: candidate hosts are the AI's face-up creatures where its summoner is present.
+      if (getCardDef(card.defKey).type !== "equipment") continue;
+      for (const loc of enc.locationNodeIds) {
+        if (!isAiPresentAt(state, loc)) continue;
+        for (const host of equipHostsAt(state, "ai", loc)) {
+          if (!canCommitEquipment(state, card, "ai", host, loc)) continue;
+          const score = scoreAiEquip(state, card, host, loc);
+          if (best == null || score > best.score) {
+            best = { card, loc, kind: "equipment", pos: null, hostInstId: host.instId, score };
+          }
+        }
+      }
+      continue;
+    }
 
     for (const loc of enc.locationNodeIds) {
       const ns = state.world.nodeState[loc];

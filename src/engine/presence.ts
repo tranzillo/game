@@ -95,6 +95,16 @@ export function findCardLocation(state: GameState, instId: InstId): CardLocation
     }
   }
 
+  // Committed face-down equipment, awaiting its flip.
+  if (card.equipCommit != null) {
+    return {
+      container: "faceDownEquipment",
+      side: card.equipCommit.side,
+      loc: card.equipCommit.loc,
+      hostInstId: card.equipCommit.hostInstId,
+    };
+  }
+
   // Attached to host
   if (card.attachedTo != null) {
     return { container: "attachedTo", hostInstId: card.attachedTo };

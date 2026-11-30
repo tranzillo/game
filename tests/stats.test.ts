@@ -216,7 +216,7 @@ describe("effectiveStat — conditional buffs", () => {
     expect(effectiveStat(state, ch, "player", "L0", "force")).toBe(3);
   });
 
-  it("Opposing Challenger gives +1 Force to enemies (reverse-buff)", () => {
+  it("Opposing Challenger does NOT buff enemies (reverse-buff dropped 2026-11-21)", () => {
     registerCreatureDef("ch", { force: 1, provocationChallenger: true });
     registerCreatureDef("e", { force: 1 });
     const state = makeSingleLocationState();
@@ -224,8 +224,7 @@ describe("effectiveStat — conditional buffs", () => {
     const e = getCard(state.cards, spawn(state, "e"));
     placeAt(state, "ai", "L0", "creature", ["r0c0"], ch, false);
     placeAt(state, "player", "L0", "creature", ["r0c0"], e, false);
-    // Base 1 + 1 from challenger reverse-buff
-    expect(effectiveStat(state, e, "player", "L0", "force")).toBe(2);
+    expect(effectiveStat(state, e, "player", "L0", "force")).toBe(1); // base only
   });
 });
 

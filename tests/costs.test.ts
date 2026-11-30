@@ -21,31 +21,6 @@ describe("effectiveCosts", () => {
     expect(costs).toEqual([{ kind: "absolute", stat: "insight", amount: 1 }]);
   });
 
-  it("escalates Forage tempo cost by forageCasts", () => {
-    registerActionDef("forage", {
-      costs: [{ kind: "absolute", stat: "tempo", amount: 0 }],
-      effect: "forageAddAmmo",
-    });
-    const state = makeSingleLocationState();
-    const card = getCard(state.cards, spawn(state, "forage"));
-    card.forageCasts = 2;
-    const costs = effectiveCosts(card);
-    const tempo = costs.find((c) => c.kind === "absolute" && c.stat === "tempo")!;
-    expect((tempo as { amount: number }).amount).toBe(2);
-  });
-
-  it("creates a tempo cost if none exists when Forage escalates", () => {
-    registerActionDef("forage", {
-      costs: [],
-      effect: "forageAddAmmo",
-    });
-    const state = makeSingleLocationState();
-    const card = getCard(state.cards, spawn(state, "forage"));
-    card.forageCasts = 3;
-    const costs = effectiveCosts(card);
-    expect(costs).toContainEqual({ kind: "absolute", stat: "tempo", amount: 3 });
-  });
-
   it("escalates Mirror Image insight cost", () => {
     registerActionDef("mirror", {
       costs: [{ kind: "absolute", stat: "insight", amount: 0 }],

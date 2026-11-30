@@ -154,71 +154,17 @@ Conversion verbs imply *the taken creature joins your piles* by virtue of being 
 
 "Your stats here" is the default scope and isn't printed either. Only cross-side comparisons or scope-expansions get printed text.
 
-## Anchoring constraints (starter pool)
+## Anchoring constraints (starter pool) — retired
 
-Locked rules from the starter framework. Every starter card must satisfy all:
-
-1. **No Insight, Resolve, or Spite printing.** Themed stats are reward-tier.
-2. **No damage actions in starters.** Direct damage is reward-tier.
-3. **No "deal damage on flip-up" effects.** Damage on flip is design-disciplined-against; the unified ranged combat model replaces it. Ranged creatures fire in combat, not on flip.
-4. **One mechanic per card max.** Tutorial difficulty layer — readability is the priority.
-5. **Per-color flavor effect must not print themed stats.** Express identity *thematically*, not economically.
-6. **Cost grammar is simple.** Free, or stat-gated (`≥X Force here`, possibly compound `≥XF + ≥YT`). No comparatives, no ≤.
-7. **Each card creates want.** Even at starter-tier, each card should make the player ask "I need *that other card* to unlock this." Sidegrade-only relationships are flat and bad pedagogy.
-8. **System variety per color.** Each color's starter pool prints **at least 2 card types** (creatures + at least one of: equipment, structure, action). Cards that aren't creatures preview the full taxonomy.
-9. **Tribal naming where it adds signal; gaps where they tell a story.** Most starter creatures take a tribe prefix. Cards that *don't fit the tribe* (no Force, off-flavor) deliberately drop the prefix to mark them as off-pattern.
-10. **No vanilla bodies.** Every card prints at least a small narrow effect, even one that whiffs in many board states. Power level is on a spectrum of *effect breadth and value*, not "has effect / doesn't have effect." Stronger cards do things broader, at higher values, more reliably; weaker cards do narrow conditional things that often whiff. Both are part of the strategic conversation. **Pure stat-stick cards are reward-tier negative space** — they exist by *not* printing effects, which is itself a design choice paid for in stat efficiency.
-
-The per-color flavor effects (locked from session 1, revised in this session):
-
-- **Red** — "+X Force when alone here" — conditional stat printing seed.
-- **Green** — small movement keyword + **ranged combat with ammo** (replaces earlier "damage on flip" framing).
-- **White** — healing/restoration with positional targeting (in-front-of an ally).
-- **Black** — "on flip-up: afflict -1 Force on an enemy in the front row here."
-- **Blue** — "on flip-up: draw 1" creature, *or* a starter Blue action with "draw 1."
-
-Each starter pool is **6 cards**. Composition guideline (flexible):
-- 3-4 creatures (recruits + ramp)
-- 1-2 non-creature cards (equipment / structure / action) for system variety
-- 1-2 cards expressing the per-color flavor
-
----
+Retired 2026-11-21 (DECISIONS 2026-11-21). The 6-card starter pool framework and its constraints (no Insight/Resolve/Spite printing, no damage actions in starters, no deal-damage-on-flip, one mechanic per card, simple cost grammar, etc.) no longer apply: starter decks are now 12–16 cards and Blue's starter prints Insight-granting creatures and damage actions. Per-color pool sections below may still cite these constraints; treat those citations as historical.
 
 ## Currently working on
 
-**Pivoting to vertical-slice scope.** The full design is rich; the slice is much smaller. Focus has shifted to *Red only* — full starter pool + reward pool + enemy decks + boss + 6-8 node fixed map. Other 4 colors are designed in this doc but held until slice ships.
+**2026-11-21:** building starter decks (12–16 cards each) for a deck-selection menu before a run starts. Blue, Red and Green pools rewritten (see *Blue pool* / *Red pool* / *Green pool* below). Red has 2 TBD goblins and Rally to redesign. Card acquisition (how each color adds real cards of each card type to its deck) is open across colors — Blue's answer is Transcribe (Academy).
 
-**Recent updates this session:**
-- **Stat model finalized** — Force is the one positional stat (front-row only); other stats position-independent; Spite is pure thorns (no reduction); Tempo-on-actions resolves at location-Tempo at resolve time.
-- **Buff/debuff durations corrected** — modifiers are properties of the *target*, not the source. Default duration = while target is in play. Scoped = explicit timing. Permanent = survives pile cycling.
-- **Across keyword added** — the slot directly opposite this slot on the other side. Used for cross-side positional targeting.
-- **Combat geometry clarified** — back row blocks for the summoner and takes damage; back row creatures don't attack unless ranged.
-- **Red reward pool now at RR1-RR6:** Goblin Bully (push), Goblin Berserker (Enraged), Pit-Goblin Challenger (Provocation), Battle Driver (action), Goblin Pike (pierce 1 equipment), Goblin Bombardment (sacrifice + tribal-as-resource).
-- **Red starter R6 changed:** Watchfire (structure) replaced by **Goblin Recruiter** (creature-shaped Recruit source). Red starter loses structure variety but gains a second deckbuilding path.
-- **Red starter R1, R3 redesigned (no more vanilla bodies):** Goblin Brawler now prints *"On flip-up: if this is the only creature on your side here, gain +1 Force"* (seedling Pit-Fighter at recruit tier). Orc Bruiser now prints *"On flip-up: this gains +1 Force this turn"* (always-fires charge buff). **No more vanilla bodies in Red starter.**
-- **New starter constraint #10 added:** *no vanilla bodies* — every card prints at least a small narrow effect, even one that whiffs. Power level is on a spectrum of effect breadth/value/reliability, not "has effect / doesn't have effect."
-- **Tempo as strategic axis documented:** higher Tempo = attack first; lower Tempo = collect more triggers before swinging. Equipment lowering Tempo is valuable for collect-late triggers. Black "likes being slow" because reaction-and-attrition rhythm rewards swinging late.
-- **New mechanics added:** push (front-to-back displacement), pierce X (capped trample), Enraged (per-damage Force stacking), sacrifice (creature → graveyard via Pillar 10 random pick), tribal-as-resource costs, **death event rule (play → graveyard = death regardless of mechanism)**.
+> The prior "currently working on" notes (vertical-slice, Red-only scope) were retired 2026-11-21; the slice shipped and the rebuild superseded that plan. Pool sections below other than Blue still predate the rebuild — verify against `src/data/` and REBUILD_PLAN.md before relying on them.
 
-**Other 4 colors have flagged vanilla bodies that need redesign before each color enters slice scope:** Green G1, G3, G5; Blue B2, B5, B6; White W1, W2, W5; Black K1. ~10 redesigns total when those colors come back. Held for now.
-
-**Each color's story (recap):**
-- **Red:** *the warband self-destructs into a champion*. Reward pool extends to push-targeting + damage-as-fuel + Provocation-scaling.
-- **Green:** *the rebellion outmaneuvers and out-shoots* (held, post-slice).
-- **Blue:** *the apprentice studies, then casts* (held, post-slice).
-- **White:** *the line endures, and is mended* (held, post-slice).
-- **Black:** *summon a horror, give it to the other side, steal a soul on the way out — and run lean* (held, post-slice).
-
-**Conversion verbs across colors:**
-- **Red — Recruit** (✓ proposed — `R4`). Force-check; if you have more Force here, a creature on the other side moves to your front. The slice's primary deckbuilding mechanic.
-- Green — reroute/redirect (Tempo-check intercepts incoming creatures) — held post-slice.
-- Blue — research-token (per-encounter copy that never enters deck) — held post-slice.
-- White — convert (overheal-into-flip) — held post-slice.
-- Black — Nightmare (✓ proposed — `K5`) — held post-slice.
-
-**Next:** finish Red reward pool (1-3 more cards: vehicle, multi-target Tactic, maybe a token-spawner), sketch enemy decks for the slice, sketch boss deck. Then move into engine work for slice mechanics (Recruit, push, pierce, Enraged, etc.).
-
-**Next:** design Green/Blue/White conversion verbs, then start enemy-deck design (since rewards = enemy-deck cards taken via conversion).
+---
 
 ## Captured ideas — multi-color biomes (DESIGN.md write-up later)
 
@@ -249,386 +195,217 @@ Held as a captured idea. Full DESIGN.md write-up when we work on the map / biome
 
 ---
 
-## Red starter pool — Force, combat-pure, lone-champion payoff
+## Captured ideas — hazards and damage-type statuses (2026-11-26, not committed)
 
-**Per-color flavor effect:** "+X Force when alone here" — conditional stat printing seed.
+Getting the idea down; not committed to.
 
-**Color teaching goal:** Red is the tutorial color. Starter teaches *combat with one strategic wrinkle* (Pit-Fighter wants friendlies to die). Tribal vocabulary: **goblins** (scrappy recruits), **orcs** (rank-and-file ramp), **ogres** (lone champions). Trolls held for reward-tier.
+**Hazards are statuses on slots.** They alter slots at locations, like a mark for slots on the board. The pattern: Tempo moves enemies into hazards (setup and payoff).
 
-**System variety:** 4 creatures + 1 equipment + 1 structure.
+- **Enter** here means a creature summoned into the slot *or* moving into it. Either one triggers the hazard. Each hazard has its own rules for how long it lasts.
+- **Throw (or Drop) Caltrops** (action): marks a random slot on the other side here as a hazard. The action leaves its action slot once it flips and the hazard is applied. The first creature to enter takes 1 damage and gets 1 bleed, then the hazard is removed.
+- **Inert:** no status applies to an Inert creature, by rule or by design (freezing or shocking Inert is not applicable).
+- **Bleed and movement:** a bleeding creature might take 1 damage when it moves or is moved. This combos with Tempo's repositioning.
 
-| # | Name | Type | Cost | F | T | D | Effect | Status |
-|---|---|---|---|---|---|---|---|---|
-| R1 | Goblin Brawler | creature | 0 | 1 | 0 | 2 | "On flip-up: if this is the only creature on your side here, gain +1 Force." | proposed |
-| R2 | Crude Axe | equipment | 0 | — | — | — | "Equip. The wielder's attacks gain cleave." | proposed |
-| R3 | Orc Bruiser | creature | ≥1F | 2 | 0 | 3 | "On flip-up: this gains +1 Force this turn." | proposed |
-| R4 | Recruit | action | ≥1F | — | — | — | "If you have more Force here, a creature in front on the other side moves to the front on your side." | proposed |
-| R5 | Ogre Pit-Fighter | creature | ≥1F | 1 | 0 | 4 | "+2 Force here while no other creature on your side is here." | proposed |
-| R6 | Goblin Recruiter | creature | 0 | 1 | 0 | 2 | "On flip-up: if this is your only creature here, recruit." | proposed |
+**A status per damage type,** alongside bleed (Tempo) and poison (Spite):
 
-### Card-by-card rationale
-
-**R1 Goblin Brawler** — Red's recruit. Free, 1 Force, 0 Tempo, 2 Durability. *"On flip-up: if this is the only creature on your side here, gain +1 Force."*
-
-The narrow effect is a *seedling Pit-Fighter* — a tiny conditional Force bonus that whiffs when other goblins are around, but turns Brawler into a 2F/2D body when alone. **Pre-teaches Pit-Fighter's lone-champion mechanic at recruit tier.** By the time the player encounters Pit-Fighter (≥1F, +2 alone, while-conditional), they've already met the alone-condition idea on a free starter.
-
-The buff is **default duration** (lasts while Brawler is in play) but *triggered by a flip-up if-condition* (one-time check, not continuous). After flip-up, even if other creatures arrive, the bonus stays. **Brawler is a different power tier of the alone mechanic from Pit-Fighter** — flip-up-if vs. while-condition; +1 vs. +2; free body vs. ramp body. Same DNA, different shape. Goblin tribe seeds Red's reward-tier vehicle/pilot synergies.
-
-**R2 Crude Axe** — equipment, free, grants cleave. **Teaches the equipment card type *and* the cleave attack pattern at starter level.** Player sees: equipment doesn't take a slot, attaches to a host, grants a printed effect. Cleave is on-flavor for Red (anti-wide answer + friendly fire). Free cost makes equipping easy; the player learns "more bodies are better when paired with cleave."
-
-**R3 Orc Bruiser** — first ramp. ≥1F gate, 2 Force, 0 Tempo, 3 Durability. *"On flip-up: this gains +1 Force this turn."*
-
-The narrow effect is a *small unconditional this-turn buff* — Bruiser becomes 3F this turn, drops back to 2F next turn. **Always fires** (no whiff condition), but the buff is *scoped to this turn*. Reads as *"the orc charges in hard then settles in."*
-
-Strategic implication: play Bruiser into a turn where you can use that 3F immediately — combat damage, Recruit's Force-superiority check, Bombardment's Force-here calculation. The this-turn duration encourages timing Bruiser's arrival to a high-impact combat moment, not just dropping it for stat presence. Orc tribe — disciplined-ish, rank-and-file.
-
-**R4 Recruit** — *Red's starter conversion verb*. ≥1F gated action. *"If you have more Force here, a creature in front on the other side moves to the front on your side."* The taken creature joins your piles forever. Per the conversion-verb framework, this is how Red brings cards into the player's deck. Cost-balanced via the Force-superiority requirement: you must already be winning the Force projection contest at this location. Cleave + numeric Force advantage from front-row recruits creates the pre-condition; Recruit cashes the advantage into a permanent acquisition.
-
-**Note:** Orc Veteran (the prior ≥2F generic ramp) was removed to make room for Recruit. Reaver-class generic ramps don't carry story-driving roles; the conversion verb is much more flavor-driving for Red's starter pool. Veteran can return as a reward-tier card.
-
-**R5 Ogre Pit-Fighter** — *Red's payoff card*. ≥1F cost, 1 Force baseline, 4 Durability, +2 Force when alone. Two play phases:
-1. **Bad version on commit.** Costs Force you established with recruits, comes in weak. Sits behind the line while Brawlers do the work.
-2. **Strong version when alone.** As recruits die, Pit-Fighter's bonus turns on (becomes 3 Force). The high Durability (4) means Pit-Fighter outlasts the front line *by design* — it's built to be the last creature standing.
-
-The teach: **you want your front line to die in service of your champion.** Red as anti-faction expressed at starter scale.
-
-**R6 Goblin Recruiter** — *Red's second Recruit source*, creature-shaped. Free, 1 Force, 0 Tempo, 2 Durability. *"On flip-up: if this is your only creature here, recruit."*
-
-Recruiter only fires the Recruit verb when it's *alone* on your side at this location. The alone-condition is an additional gate on top of Recruit's underlying Force-comparison rule:
-- Alone-condition required → Recruiter is the only creature on your side here.
-- Force comparison still required → your side's Force here (Recruiter's 1F) must exceed the other side's Force here.
-
-Combined: Recruiter only succeeds when you have *exactly* Recruiter on your side here AND the other side has 0 Force at this location. **The card naturally targets Force-less utility creatures** — Mages, Acolytes, scribes, Apprentices, etc. — when they're alone in front on the other side.
-
-**Why Recruiter exists in the starter:** the Recruit (action) card is one source of deckbuilding; Recruiter is a *second, niche, opportunistic* source. Different niche from action-Recruit:
-- Action-Recruit: ≥1F gate, can recruit anything Force can beat. Mid-late game power play.
-- Goblin Recruiter: free creature, alone-only, takes only 0-Force targets. **Round-1 utility-creature snipes.**
-
-Together they make Recruit feel like *Red's identity* (deckbuilding via Force-superiority) rather than *one specific card*. **Two paths to deckbuilding from turn 1.**
-
-**Future hand-buff payoff:** the alone-only condition means Recruiter's Force is artificially low at the location. *Hand buffs* (a Pass 2 design space — printing cards that buff the leftmost creature in hand before it enters play) would be the way to *raise Recruiter's Force at flip-up*. A Recruiter that flipped up at +2 Force from a hand-buff comes in at 3 Force, alone, and beats 2-Force ramps. **Recruiter is the *card that pays off* hand-buff design space.** Hand-buffs are post-slice; for now, Recruiter is a niche-but-real round-1 tool.
-
-**Note:** Watchfire (the previous R6 starter structure) was dropped. Red starter now has 3 card types (creature + equipment + action), no structure. Red as a tribe-of-fighters builds engineering structures *as rewards* (Salvage Yard, etc.); starter Red is *people, not buildings*. Reasonable thematic fit.
-
-### Want web (Red)
-
-- Goblin Brawler → universal opener, enables every gate.
-- Crude Axe → wants a friendly creature *with another friendly nearby* (cleave hits that friendly too — the friendly fire teach).
-- Orc Bruiser → wants Brawler down first (≥1F gate).
-- Orc Veteran → wants 2+ Force on board (Brawler + Bruiser, or 2 Brawlers).
-- Pit-Fighter → wants the rest of your board to *die* (lone-champion payoff).
-- Watchfire → wants ≥1F on board to commit; once played, helps pay for the next ramp.
-
-### Open questions on Red
-
-- **Is Crude Axe at free cost too good?** Cleave is one of the strongest attack patterns. But it's friendly fire — equipping it means cleave hits your own creatures. Self-balancing in Red's anti-faction frame.
-- **Should Pit-Fighter be ≥2F instead of ≥1F?** ≥2F makes it harder to land; ≥1F means it can come in turn 2-3. ≥1F feels right for starter pacing.
+- **Fire (a hazard), Force.** When a creature is damaged by an explosion, there's a chance (say 50/50) to set its slot on fire. A burning slot deals damage, then has a chance to go out or keep burning (50/50 to start, may need revisiting). When it burns is open. An upkeep tick overlaps poison. End of turn is out of phase but intuitive for the day cycle (does fire burn through the night?). End of combat would kill the Berserker synergy. **Start of combat** keeps the tick in Force's phase and is the current lean. Goblin Bombardment could get explosive typing; the fire chance makes it much more interesting.
+- **Chill / freeze, Insight.** A creature damaged by a frost spell is chilled for the rest of the phase. A chilled creature that takes cold/frost damage is frozen and skips the next phase. Freeze differs from Sleep: Sleep lasts turns (days) and is interrupted by damage. An idea, not decided: frozen creatures take half damage (rounded up). That would let you freeze your own creatures tactically if actions that chill without dealing damage were printed.
+- **Shock, Resolve.** When lightning strikes a creature, there's a chance to lower a random stat of at least 1 by 1 (not below 0) until end of turn. It's meant to further protect the pacifist playstyle it's paired with.
 
 ---
 
-## Red reward pool — first batch (vertical slice)
+## Red pool — goblins, ogres, Recruit, Training Grounds
 
-**These are reward-tier Red cards** designed for the vertical slice: cards the player can encounter in enemy decks and Recruit into their deck. The slice's enemy decks draw from this pool plus the Red starter pool.
+> Rewritten 2026-11-21 (see DECISIONS 2026-11-21 *Red starter* and 2026-11-26 *Draw-first reverted*). Replaces the earlier Red starter (R1–R6) and Red reward (RR1–RR6) sections. Card text is working text; names will change. Requirement notation: `0` = none; `1F` = at least 1 Force here.
 
-**Story:** reward Red expands the *warband self-destructs into a champion* arc with mechanics that make the death-spiral more interesting:
-- **Push** (Bully) creates the targeting opportunity for Recruit — manipulate the front to isolate the creature you actually want.
-- **Self-damage as fuel** (Battle Driver, Berserker) turns combat damage into Force gain.
-- **Pierce** (Pike) reaches back-row threats from the front.
-- **Provocation** (Challenger) scales on enemy presence — flips Pit-Fighter's "alone" identity into a "surrounded" identity.
+**Identity:** multi-location means Red can't go all-in on one plan at one location. Each conditional card wants a location state — alone (Pit-Fighter), crowded (Bombardment), contested (Challenger, Recruit), taking damage (Berserker, Battle Driver) — and the puzzle is assigning cards to locations each turn. Free goblins get a body down everywhere on turn 1; the 2F ogres follow (the warband makes way for a champion). Red acquires creatures with **Recruit** and equipment with **Goblin Scavenger**; **Training Grounds** is its run-building structure.
 
-**System variety:** 3 creatures + 1 equipment + 1 action (provisional 5 cards; aiming for ~6-8 reward cards before slice freeze).
+**Red starter (12 named + 2 TBD goblins, singletons, agreed 2026-11-21; Bully cut 2026-11-26):**
 
-| # | Name | Type | Cost | F | T | D | Effect | Status |
-|---|---|---|---|---|---|---|---|---|
-| RR1 | Goblin Bully | creature | ≥1F | 1 | 0 | 2 | "On flip-up: push the creature across from this from front to back." | proposed |
-| RR2 | Goblin Berserker | creature | ≥1F | 1 | 0 | 3 | "Enraged. *(Gains +1 Force this turn each time it takes damage this turn.)*" | proposed |
-| RR3 | Pit-Goblin Challenger | creature | ≥2F | 1 | 0 | 3 | "+1 Force per creature on the other side here. Creatures on the other side here gain +1 Force." | proposed |
-| RR4 | Battle Driver | action | ≥1F | — | — | — | "Deal 1 damage to a creature on your side here. That creature gains +1 Force this turn." | proposed |
-| RR5 | Goblin Pike | equipment | ≥1F | — | — | — | "Equip. The wielder's attacks gain pierce 1." | proposed |
-| RR6 | Goblin Bombardment | action | ≥1F | — | — | — | "Sacrifice a goblin on your side here. Deal damage equal to your Force here." | proposed |
-| RR7 | Bounty | action | — | — | — | — | "Quest: the next creature on the other side destroyed in combat at this location is sent to your graveyard." | proposed |
+| Name | Type | Req | F | D | Text | Status |
+|---|---|---|---|---|---|---|
+| Goblin Recruiter | creature | 0 | 1 | 2 | On flip-up: recruit. | agreed (alone condition removed) |
+| Goblin Scavenger | creature | 0 | 1 | 2 | On flip-up: swap a card in your junkyard with a card in the junkyard here. | agreed (new) |
+| Goblin (TBD) | creature | ? | ? | ? | — | open (replaces Goblin Bully 2026-11-26 — repositioning is Tempo's) |
+| Goblin Berserker | creature | 0 | 1 | 2 | Gains +1 Force this turn each time it takes damage this turn. | agreed |
+| Goblin (TBD) | creature | ? | ? | ? | — | open (replaces Orc Bruiser) |
+| Ogre Pit-Fighter | creature | 2F | 1 | 4 | +2 Force here while no other creature on your side is here. | agreed |
+| Ogre Challenger | creature | 2F | 1 | 4 | +1 Force per creature on the other side here. | agreed (reverse-buff dropped) |
+| Recruit | action | 0 | — | — | If you have more Force here, a creature in front on the other side moves to the front on your side. | agreed |
+| Battle Driver | action | 1F | — | — | Deal 1 damage to a creature on your side here. That creature gains +1 Force this turn. | agreed (rename later) |
+| Goblin Bombardment | action | 1F | — | — | Sacrifice a goblin on your side here. Deal damage equal to your Force here to a creature on the other side here. | agreed |
+| Rally | action | 0 | — | — | Gain 1 Force here this turn. | **redesign** (draw-first reverted 2026-11-26) |
+| Crude Axe | equipment | 0 | — | — | Equip. The wielder's attacks gain cleave. | agreed |
+| Wood Shield | equipment | 0 | — | — | Equip. The wielder gains 2 Durability. | **deferred** (2026-11-26: equipment doesn't add Durability; needs a more intuitive design) |
+| Training Grounds | structure | 1F | — | — | Creatures on your side gain 1 Force when they flip up at a connected location, until the end of turn. | agreed (new) |
 
-### Card-by-card rationale
+### Rules notes
 
-**RR1 Goblin Bully** — the *push* setup card. Cost ≥1F, modest body (1F/2D). On flip-up, pushes the creature across from Bully from front to back. **The creature pushed is still in play** — it's now in back, doesn't project Force, doesn't attack from front, but still blocks for the summoner and takes damage. Bully's flip-up doesn't *remove* a creature; it *displaces* it.
+- **Recruit** checks "more Force here" when it resolves (an effect condition, not a requirement). It's Red's creature acquisition: the recruited creature is in your containment and joins your deck at encounter end.
+- **Goblin Scavenger** is Red's equipment acquisition — starting weapons (Axe, Shield) are meant to be traded away. Both picks random; fizzles if either junkyard is empty (likely early in a run). The card you give up stays in the location's junkyard permanently (location piles never reshuffle); the card you take ends up in your deck at encounter end. Local version of the §34 "swap with a pile you control" sketch.
+- **Ogres at 2F:** only front-row Force counts toward requirements, so two goblins in front enable an ogre — which then waits in back until a goblin dies and it can move up. Pit-Fighter needs company to summon and then wants to be alone; Bombardment (sacrifice a goblin) is the natural way to clear the company.
+- **Rally** needs a redesign. Draw-first was reverted (DECISIONS 2026-11-26), so a temporary-Force action can't enable creatures played that turn. The turn structure is meant to rule that out. As written it only helps combat/cleanup actions (Recruit, Battle Driver, Bombardment).
+- **Wood Shield** is deferred. Equipment doesn't add Durability (DECISIONS 2026-11-26), so its +2 Durability text and the Durability floor that came with it are gone. It needs a more intuitive design.
+- **Equipment:** one piece per host.
+- **Training Grounds** stays on the map (real structure). Creatures usually flip once, so it's an arrival burst — pairs with Recruit's Force check on the turn creatures land. Multiple Grounds along your path stack.
+- **Bombardment** damage targets the other side only (text and code agree).
 
-**The Pillar 10 use case:** Bully isolates a Recruit target. If the other side's front has 2 creatures (a Mage and a Bruiser, say), and the player wants the Mage, Bully pushes the Bruiser to back. Now Mage is alone in front. Recruit fires on the Mage — *guaranteed*, because there's only one valid target. **This is the heart of the design at work** — manipulate the board so that exactly one card qualifies for the random-target effect.
+### Retired Red concepts
 
-**Open question:** what if the opposing back-row slot is full? Push fizzles per the standard fizzle rule. Worth noting for clarity.
+Dropped from the starter (2026-11-21): Goblin Brawler (lone-champion +1F seed), Orc Bruiser (to be replaced by a goblin), Proof of the Champion (not a starter, maybe not at all), Warbanner (real structure that leaves your deck after one play — replaced by Rally; a token-Warbanner maker or a connected-scope real Warbanner are possible later), Goblin Pike (pierce — replaced by Wood Shield). The pierce and presence-grant engine primitives stay. Goblin Bully cut 2026-11-26: repositioning (including pushing enemies) belongs to Tempo/Green. The push primitive stays for Green.
 
-**RR2 Goblin Berserker** — the **Enraged** keyword card. Cost ≥1F, 1F/3D. Each time the Berserker takes damage this turn, gains +1 Force this turn. Stacks. Combat damage triggers it naturally; Battle Driver triggers it explicitly; multiple damage sources stack the Force gain.
+---
+## Green pool — Rebels, stealth, displacement, bleed, ranged
 
-**Strategic combo:** Battle Driver on Berserker = +1 damage to Berserker = +1 Force from Enraged + +1 Force from Battle Driver = +2 Force this turn. Berserker swings for 3 (1 base + 2 buffs). Or feeds the buffed Force into Recruit's superiority check at resolve time.
+> Rewritten 2026-11-26 (see DECISIONS 2026-11-26 *Green pool; stealth; Tempo-spent retired*). Replaces the slice-era Green starter (G1–G6) and the v0 trap package. Card text is working text; names will change. Requirement notation: `0` = none; `1T` = at least 1 Tempo here.
 
-**RR3 Pit-Goblin Challenger** — Provocation creature. Cost ≥2F, 1F base, 3D. Scales on opposing creature count: gains +1 Force per creature on the other side here. *And* gives those creatures +1 Force in return. Asymmetric trade — Challenger gains more than they grant, but the opponent gets *something*.
+**Identity:** Tempo is midday: taking action, travelling, positioning. **Green moves everyone**, its own creatures and enemies alike.
+- **Rebels** stealth (flip face-down) so that creatures that move enemies flip up again and re-fire.
+- **Hazards and bleed** pay off displacement.
+- **Ranged + ammo** is the combat plan, with **Supply Depot** as the run-building structure.
+- **Reroute** is acquisition.
 
-**Inverts Pit-Fighter's identity.** Pit-Fighter wants to be alone; Challenger wants to be surrounded. **Anti-synergy with Pit-Fighter** — they fight each other for board space (Pit-Fighter's "alone" condition breaks if Challenger is there). On-flavor for Red: even Red sub-mechanics fight each other.
+**Names and tags:**
+- **Rebel** is the tribe, but not every Green creature is a Rebel.
+- Unaffiliated creatures get generic, evocative names (Pathfinder, Slinger). "Hermit," "druid," "friends of nature," beasts and critters are words that align the vision, not types. Don't use them as tags.
+- **Wolf** is a tribal type. **Beast** is a rules keyword, a stat limitation like Inert. Other cards can refer to beasts or to wolves.
 
-**RR4 Battle Driver** — the damage-as-buff cycle action. Cost ≥1F. Deals 1 damage to a creature on your side here, that creature gains +1 Force this turn. Trade Durability for Force. Best paired with Berserker (double-buff) or with a creature about to swing for damage anyway.
+**Green starter (15 singletons, agreed 2026-11-26; Tame Beast added 2026-11-27):**
 
-**RR5 Goblin Pike** — equipment with **pierce 1**. Cost ≥1F. Equip a creature; their attacks gain pierce 1.
+| Name | Type | Tribe / keyword | Req | F/T/D | Text | Status |
+|---|---|---|---|---|---|---|
+| Pathfinder | creature | — | 0 | 1/1/2 | Can move an additional time each turn. | agreed |
+| Slinger | creature | — | 0 | 1/1/2 | Ranged. | agreed (name not final) |
+| Rebel Harrier | creature | Rebel | 0 | 1/1/2 | On flip-up: move the creature across from this to a random empty slot on its side. | agreed |
+| Rebel Runner | creature | Rebel | 0 | 0/2/2 | On flip-up: move a creature on your side here to another location. | agreed |
+| Rebel Outrider | creature | Rebel | 2T | 2/2/3 | On flip-up: stealth another creature on your side here. | agreed |
+| Rebel Marksman | creature | Rebel | 1T | 1/2/1 | Ranged. Snipe (attacks the back row first). | agreed |
+| Briar Wolf | creature | Wolf · Beast | 1T | 1/2/2 | When this damages a creature in combat, that creature gets 1 bleed. | agreed |
+| Feigned Retreat | action | — | 1T | — | Rebels on your side here flip face-down. | agreed |
+| Throw Caltrops | action | — | 1T | — | A random empty slot on the other side here becomes a hazard. The first creature to enter it takes 1 damage and 1 bleed, then the hazard is removed. | agreed |
+| Aimed Shot | action | — | 1T | — | A ranged creature on your side here makes a ranged attack (uses ammo). The creature it damages gets 1 bleed. | agreed |
+| Reroute | action | — | 1T | — | The next non-token card on the other side here to leave play goes to your discard pile instead. | agreed |
+| Tame Beast | action | — | 2T | — | Reroute the next Beast on the other side that flips up here to your side here. | agreed 2026-11-27 |
+| Forage | action | — | 0 | — | Add 2 ammo to your stockpile here. | agreed (escalation dropped) |
+| Shortbow | equipment | — | 0 | — | Equip. The wielder gains a 1F ranged attack. | agreed |
+| Supply Depot | structure | — | 1T | — | Ranged creatures on your side at connected locations can use ammo stored here. At encounter end, your leftover ammo in the encounter moves here. | agreed |
 
-**Pierce mechanic:** the wielder's attack hits the front-row target normally (full Force damage), *and* deals X damage (the pierce value) to the back-row creature behind that target. If there's no back-row creature, the pierce damage falls through to the summoner (per universal damage fall-through). If there's no front-row target either, the wielder's full Force hits the back-row blocker, and pierce hits the summoner.
+### Rules notes
 
-**Pierce is a capped trample.** Front-row damage is the wielder's Force; back-row damage is capped at the printed pierce value. Pike is *anti-mage tech* for Red — back-row utility creatures (Mages, scribes) are usually 1-2 Durability and pierce 1 picks them off.
+- **Stealth just flips a card face-down.** Everything else is the normal rules:
+  - While face-down it isn't in play. It can't be targeted, it adds no stats, and it still occupies its slot.
+  - It flips up at the **next phase's flip**, and its flip-up effect fires again because that's what flipping up means.
+  - A card stealthed during a flip waits for the next phase's flip, so a card flips at most once per phase and stealth can't loop.
+  - Timing is the tactic. Stealthed during main's flip, it's back for combat's flip: the effect fires again before attacks, and it attacks. Stealthed during combat's flip, it's back at cleanup: it dodges that combat.
+- **The Harrier puzzle.** Harrier pushes only the creature across from it, so re-flipping it usually finds an empty slot. The play is to move Harrier to face a new enemy, then re-flip it with Feigned Retreat or Outrider.
+- **Forced moves** (Harrier) don't use up the moved creature's one move per turn.
+- **"Random empty slot"** is shared by Harrier's push and Caltrops' hazard. When the other side has few empty slots, pushes land on hazards often.
+- **Hazards:** "enter" means summoned into the slot or moved into it. See *Captured ideas — hazards and damage-type statuses*; hazards are a working idea, not committed.
+- **Bleed** follows REBUILD §26 *Stat identities*. Bleed dealing 1 damage when a bleeding creature moves or is moved is an idea, not committed.
+- **Aimed Shot** is a ranged attack outside the combat step. It does nothing without a ranged creature on your side here; requiring one is an effect condition, not a requirement. It's an attack, so on-attack triggers fire. Thorns don't (melee only). The Marksman's snipe applies.
+- **Reroute** is a lingering action: it occupies your action slot here while it waits. It only catches non-token cards. It needs no expiry rule, because encounter end shuffles it back into your deck.
+- **Supply Depot** stays on the map (real structure). It gives §25's run-wide ammo a use: leftover ammo banks at the Depot and feeds later encounters along your path.
+- **Forage** gives a flat 2 ammo. The old escalating cost did little in a singleton deck.
+- **Tame Beast is a Reroute** (2026-11-27). The Beast flips up normally on its own side; Tame Beast sees that flip and reroutes the Beast to your side here. If you have no room, Tame Beast fizzles and the Beast stays where it is. It lingers in your action slot while it waits, like Reroute. A tamed token is torn up at encounter end like every token; a tamed real Beast card is on your side, so it joins your deck. Early locations make Beast tokens on triggers late in an encounter, which the 2T requirement makes the realistic targets; real Beast cards come later in the run (DESIGN *Run starts: the starter deck sets the home biome*).
+- **Briar Wolf + Tame Beast are a story-telling package** (2026-11-27). The Wolf is in your deck because your other very fast creatures worked together and knew how to capture it. Briar Wolf is a Beast, so it can't equip Shortbow.
+- **Shortbow sets Force off the front row** (§30). A creature contributes the Force it can bring to combat that turn. In the back row a bow-holder has 1F: shown on the card, counted toward Force here, and dealt by its shot. Force buffs don't change it. In the front row it swings melee at its printed Force. The bow's attack overrides a printed ranged attack.
 
-**RR6 Goblin Bombardment** — action with the **Sacrifice** keyword. Cost ≥1F. *"Sacrifice a goblin on your side here. Deal damage equal to your Force here."*
+### Engine needs
 
-**This card opens a new design space — tribal-as-resource costs.** Bombardment isn't gated by stat presence alone; it requires *a goblin on your side here, sacrificeable*. The goblin is the *ammunition*. No goblins → Bombardment fizzles.
+New primitives:
+- stealth (flip an in-play card face-down)
+- bleed
+- hazards (slot statuses)
+- Reroute (a leave-play redirect watcher); Tame Beast reroutes on a flip-up instead (move to an empty slot on your side here)
+- snipe
+- an extra move per turn
+- cross-location move (Runner)
+- off-combat ranged attack (Aimed Shot)
+- the Beast keyword
+- Depot ammo storage
 
-**The mechanics interlock:**
-- **Sacrifice** is a new keyword: send a creature on your side directly to the graveyard. Per Pillar 10, the system picks the sacrificed creature at random from legal candidates (goblins on your side here). The player's setup is *which goblins are present*; the system picks among them.
-- **Damage scales on Force here at resolve time, *after* the sacrifice.** The sacrificed creature's Force is gone before damage calculates — so sacrificing your highest-Force goblin *lowers* the damage. The math points the player at sacrificing weak goblins (Brawler 1F) and keeping strong ones (Bruiser 2F).
-- **Sacrifice triggers death-triggers.** Sacrificing a creature is a death event; deathwish and other death-triggered effects fire normally. (Cultist Martyr's deathwish would fire on sacrifice — but Martyr is Black, not goblin, so Bombardment can't sacrifice Martyr. Tribal-as-resource creates color-locked combos.)
+Built and kept: Ranged, ammo stockpiles, the push move.
 
-**Strategic interactions:**
-- **Pit-Fighter combo:** Bombardment sacrifices a Brawler → Pit-Fighter is now alone → conditional bonus turns on. **Two effects from one action.**
-- **Recruit setup tension:** Bombardment removes a goblin from your front. If you were planning to use that goblin as Recruit-superiority Force, Bombardment is at odds with Recruit. Player chooses per-turn: damage now (Bombardment) or build Recruit pressure (keep goblins).
-- **Berserker synergy?** Berserker is Enraged but isn't a goblin (printed as Goblin Berserker — wait, it is). So Bombardment can sacrifice Berserker. But Berserker is your damage-stacker — sacrificing it is bad. Implication: **the player wants weak goblin recruits as ammunition, not their buffed Force-printers**. Tribal designation matters; goblin-with-no-buffs is the right sacrifice target.
+Built 2026-11-26/27: stealth, bleed, the Beast keyword, hazards, Reroute, off-combat ranged attack, Tame Beast (lingering actions can watch flip-ups). Green cards built: Slinger, Forage, Rebel Outrider, Briar Wolf, Rebel Harrier, Feigned Retreat, Throw Caltrops, Reroute, Aimed Shot, Shortbow, Tame Beast (11 of 15). Build choices are in DECISIONS 2026-11-27 *Build: hazards (Throw Caltrops), Reroute, Shortbow, Aimed Shot*.
 
-**Why this is excellent for Red:**
-- Reflects Red's *throw-the-goblin-at-the-problem* identity perfectly. Goblins as ammunition is the deepest Red flavor.
-- Damage payoff that's *not* Insight-gated. Different cost shape from Blue's spells.
-- Self-attenuating (sacrificing high-Force creatures lowers damage) — the system points at the right sacrifice target naturally.
-- Opens a category for all 5 colors (sacrifice a tribal creature for a color-flavored payoff).
+### Retired Green concepts
 
-**Open question:** does the sacrifice happen *before* damage resolves? Per the resolve order: yes — sacrifice fires first (the creature is in the graveyard), then damage calculates Force-here using the post-sacrifice board. This is the cost-paid-then-effect model.
-
-**RR7 Bounty** — Red's first **Quest**. Quests are persistent actions that resolve when a printed condition is met, then exit to graveyard. Curse, Prayer, and Quest are the three printed persistent-action subtypes (rules-text concept "persistent action" is not printed terminology).
-
-Bounty's condition: the next time a creature on the other side is destroyed in combat at this location. On trigger, the destroyed creature is sent to the player's graveyard (acquired into deck via end-of-encounter reshuffle), and Bounty resolves and exits.
-
-**Combat-only trigger.** Spell damage killing an enemy creature here does not trigger Bounty. Pairs Bounty specifically with combat-focused decks.
-
-**Same-phase tie-handling.** When a single attack destroys multiple enemy creatures (cleave, AOE pierce, etc.), the *direct attack target* counts as destroyed first; splash damage targets count after. Bounty claims the direct-attack target.
-
-Cost and stat values deferred until tuning.
-
-### Want web (Red reward tier)
-
-- **Goblin Bully** wants to set up a Recruit (push to isolate target).
-- **Goblin Berserker** wants damage taken (combat or Battle Driver) to stack Force.
-- **Pit-Goblin Challenger** wants opposing creatures to scale on.
-- **Battle Driver** wants Berserker to combo with, or any creature about to swing.
-- **Goblin Pike** wants a front-row attacker to wield it; pairs with Bully (push the front, swing past with pierce, hit back).
-
-The card pool has **strong internal synergy** — Bully + Recruit, Battle Driver + Berserker, Pike + Bully (push someone aside, swing the Pike-wielder, pierce the back). At the same time, pieces fight each other (Pit-Fighter + Challenger anti-synergize). **Red's identity holds: synergy without coordination, sub-mechanics that don't always cooperate.**
-
-### Open questions on Red reward pool
-
-- **Card #6 / #7 / #8 still TBD.** Could include: a vehicle (the chaos-pilot synergy), a multi-target Tactic (front-row only — *"all creatures on your side in front here gain +1 Force this turn"*), a goblin token-spawner, a structure (e.g., Salvage Yard — but that needs junkyard, deferred). Likely to add 2-3 more cards before slice freeze.
-- **Salvage held.** Junkyard zone is out of slice scope; Salvage waits until that infrastructure exists.
+- **Cut 2026-11-26:**
+  - Rebel Sapper, Rebel Saboteur and the Explosive Trap token. Explosions are Force's, and the trap's AoE is retired. They're still defined in `src/data/green-content.ts`; removal waits for the build pass.
+  - Shove: too basic, not Tempo-themed. Stealth re-flips of creatures that move enemies replace it.
+  - The Grove Druid and Hermit names.
+- **Superseded:** Rebel Skirmisher; the old Pathfinder (0/2/2 adjacent move; the name is reused); the v0 Scout's deathwish move; the v0 Pathfinder's Bad Intel quest; Forage's escalating cost; the Tempo-spent principle (retired; see DESIGN.md).
 
 ---
 
-## Green starter pool — Tempo, movement, ranged + ammo
+## Blue pool — tokens, the Past, and Transcribe
 
-**Per-color flavor effect:** small movement keyword + ranged combat with ammo (replaces earlier "damage on flip-up" framing).
+> Rewritten 2026-11-21 (see DECISIONS 2026-11-21). Replaces the earlier Blue starter (B1–B6) and Blue reward (BR1–BR4) sections. Card text below is working text — the templating pass is postponed. Requirement notation: `0` = none; `1I` = at least 1 Insight here; `1F` = at least 1 Force here.
 
-**Color teaching goal:** Green's identity is *speed and reach*. Starter teaches:
-- Movement (on Pathfinder)
-- Ranged combat (back-row attackers fire in combat; consume ammo)
-- Ammo as the first explicitly consumable resource
-- The ammo-action cycle (Forage adds ammo; Slinger consumes it)
+**Identity:** Blue makes tokens of actions (its own and the opponent's), copies from the Past, holds the timeline with Stifle, and turns tokens into real cards with **Transcribe** (Academy). Copying hits either side.
 
-Tribal vocabulary: **Rebel** (organized but guerilla — the dominant tribe). Off-pattern: **Pathfinder** (no tribe, no Force — outsider whose role is movement).
+**Starter decks are singletons** (no duplicates), 12–16 cards, built as **card packages** that work together mechanically and/or thematically (2026-11-27; example: Green's Briar Wolf + Tame Beast); starting small (12–14) to make balancing easier. Card acquisition is still open across colors.
 
-**System variety:** 5 creatures + 1 action.
+**Blue starter (14, agreed 2026-11-21):** Study, Ice Bolt, Archive, Recall · Notebook, Spellbook · Academy · Scholar, Mana Rock, Historian, Archeologist, Flame Keeper, Font Keeper, Tome Golem.
+**Benched (in the pool, not the starter):** Stifle (enables archiving *opposing* actions consistently — Archive works with your own play without it), Librarian, Iron Golem.
 
-| # | Name | Type | Cost | F | T | D | Effect | Status |
-|---|---|---|---|---|---|---|---|---|
-| G1 | Rebel Scout | creature | 0 | 1 | 1 | 2 | — | proposed |
-| G2 | Pathfinder | creature | 0 | 0 | 2 | 2 | "May move to an adjacent slot in this location at start of main." | proposed |
-| G3 | Rebel Skirmisher | creature | ≥1F | 2 | 0 | 2 | — | proposed |
-| G4 | Rebel Slinger | creature | ≥1F | 1 | 1 | 2 | "Ranged. Ammo 1." | proposed |
-| G5 | Rebel Outrider | creature | ≥2F + ≥1T | 2 | 2 | 3 | — | proposed |
-| G6 | Forage | action | 0 (escalating) | — | — | — | "Add 1 ammo to this location's stockpile. This requires +1 Tempo here for each previous cast of this card this encounter." | proposed |
+### Cards
 
-### Card-by-card rationale
+| Name | Type | Req | F | D | Text | Status |
+|---|---|---|---|---|---|---|
+| Study | action | 0 | — | — | Draw a card. | agreed |
+| Ice Bolt | action | 1I | — | — | Deal 1 damage to an opponent here. | agreed (renamed from Spark 2026-11-26: Insight damage is water/ice) |
+| Stifle | action | 1I | — | — | Until the end of turn, actions everywhere don't flip up. | agreed (text working) |
+| Archive | action | 1I | — | — | Add a token copy of a face-down action in play anywhere to your discard pile. | agreed |
+| Recall | action | 1I | — | — | Becomes a random action from the Past whose requirements you meet here, until this leaves play. | agreed (text working) |
+| Notebook | equipment | 0 | — | — | Equip. The wielder gains 1 Insight. At the end of the turn, add a token Study to your discard pile. | agreed |
+| Spellbook | equipment | 1I | — | — | Equip. The wielder gains 1 Insight. At the end of the turn, add a token Ice Bolt to your discard pile. | agreed |
+| Academy | structure | 2I | — | — | At encounter end, if this is connected to a location in the encounter, transcribe a random token you own. | agreed (text working) |
+| Scholar | creature | 0 | 0 | 1 | Gain 1 Insight this turn each time an action flips up on your side here. | agreed |
+| Historian | creature | 0 | 0 | 1 | On flip-up: add a token copy of a card from the Past to your discard pile. | agreed |
+| Librarian | creature | 0 | 0 | 1 | When you would discard an action from your hand, put it on top of your deck instead. | agreed |
+| Archeologist | creature | 0 | 0 | 1 | On flip-up: shuffle an equipment card from your junkyard into your deck. | agreed |
+| Tome Golem | creature | 1I | 0 | 4 | Gain 1 Force each time an action token is torn up. | agreed |
+| Iron Golem | creature | 1F | 0 | 6 | Gain 1 Force this phase each time you draw a card. | agreed |
+| Mana Rock | creature | 0 | — | 8 | Inert. Adjacent creatures gain 1 Insight. | agreed |
+| Flame Keeper | creature | 1I | 0 | 1 | On flip-up: summon a Fire Elemental token in front of this and add a token Fireball to your discard pile. | **rework** — fire is Force-flavored (DECISIONS 2026-11-26 *Stat identities*) |
+| Font Keeper | creature | 1I | 0 | 1 | On flip-up: summon a Water Elemental token in front of this and add a token Blizzard to your discard pile. | agreed |
 
-**G1 Rebel Scout** — Green's recruit. Free, 1 Force, 1 Tempo, 2 Durability. Bootstraps both axes cheaply.
+**Tokens** (every token has requirements; all are torn up at encounter end unless transcribed):
 
-**G2 Pathfinder** — *off-pattern card*. No tribe (intentional gap — they're aligned with the rebellion but not of it; an outsider hired for their feet). 0 Force, 2 Tempo, 2 Durability. Movement keyword: "May move to an adjacent slot in this location at start of main." The teach: repositioning is a Green capability, and *some creatures don't fight at all*. Pathfinder also pays the Tempo gate for Outrider, making it strategically important despite zero combat damage.
+| Name | Type | Req | F | D | Text |
+|---|---|---|---|---|---|
+| Fire Elemental | creature | 1F | 4 | 2 | — |
+| Water Elemental | creature | 1F | 2 | 4 | — |
+| Fireball | action | 2I | — | — | Deal 2 damage to each opposing creature here. |
+| Blizzard | action | 2I | — | — | Deal 2 damage to each opposing front-row creature everywhere. |
 
-**G3 Rebel Skirmisher** — first ramp. ≥1F gate, 2 Force, 0 Tempo, 2 Durability. Genuinely better Force than Scout (so it's not a sidegrade); no Tempo (so it doesn't redundantly stack with Scout's Tempo printing).
+### Rules notes
 
-**G4 Rebel Slinger** — *the ranged starter creature*. ≥1F gate, 1 Force, 1 Tempo, 2 Durability. **Ranged. Ammo 1.** Player commits Slinger to back row; it consumes ammo from the location's stockpile to fire during combat. Without ammo, Slinger sits there contributing stats but unable to attack. Teaches ranged + ammo + stockpiles + back-row-as-functional-position.
+- **Token copies go to the discard pile** — always (Historian, Archive, Notebook, Spellbook, Keepers). The user's first draft had Notebook/Spellbook/Keepers shuffling into the deck; the consistency rule moved them to discard.
+- **Torn up** = exiled. Tome Golem counts action tokens torn up for any reason: resolving, double mark, etc.
+- **Stifle** is continuous: it sits face-up until end of turn; removed early, the held actions flip at the next opportunity. "Everywhere" with no side word = all locations, both sides — including your own actions (and Stifle's own location's slot is occupied all turn).
+- **Archive** can hit your own face-down actions on purpose. Works with your own play without Stifle: with the right Tempo / location order, Archive flips while your other action is still face-down. Stifle pattern: Stifle, Archive, and an action; when Stifle expires, with the right Tempo order Archive copies your still-face-down action and then the original resolves. Works without Stifle too; Stifle removes the timing complications (especially for copying opposing actions). Archive reads the Future chip array — one of the face-down-targeting exceptions.
+- **Recall** picks at flip, among Past actions whose requirements you meet at that location then (weighted by entries, never Recall, whole-run Past). Its text becomes that action's until Recall leaves play. The Past records the action it became; Recall never appears in the Past. Recall never makes a token, so it never feeds Tome Golem or Academy.
+- **Historian** copies any card type from either side — the route for Blue to transcribe non-actions. Its flip is generally once per encounter, which keeps it far more limited than the action-copy effects.
+- **Scholar** grants Insight when actions flip, but requirements are checked at commit — so Insight from a main-phase Study pays for an Ice Bolt committed in combat or cleanup; Study in upkeep also raises that turn's draw.
+- **Iron Golem** is intended to reward drawing during combat (Study cast in combat).
+- **Mana Rock** is Inert: no stats printed, can't gain stats, can't be equipped.
+- **Keepers** (redesigned 2026-11-21 from a deathwish version): play them in back with the front slot in their column empty. If the slot in front is occupied (a face-down card occupies it too) or doesn't exist (single-row location), **only the summon fizzles** — the spell token is still added. The elemental gets a Future chip and flips later in the same flip queue, so a main-phase Keeper's elemental fights that turn. Blue's Force comes from the elementals.
+- **Books grant 1 Insight** to the wielder — the deck's second Insight source besides Scholar / Mana Rock. Equipment commits in main to a face-up host, so books come online from turn 2. Inert hosts (Mana Rock) can't hold them. Books on 1-Durability hosts land in the junkyard often — Archeologist's payoff.
+- **Academy** is the first supply-line / control card. Connection never breaks, but you can build at a location that isn't on the path you end up traveling — building is a bet on where you'll move. Multiple Academies stack; transcribing destroys the token immediately, so they never double up.
 
-**G5 Rebel Outrider** — second ramp, *compound gate*. ≥2F + ≥1T cost. 2 Force, 2 Tempo, 3 Durability. The big Green body. Compound cost means you need *both* Force and Tempo presence — driving Pathfinder's value (the only free Tempo body in the pool).
+### The transcription play pattern
 
-**G6 Forage** — *the ammo action with escalating cost*. **Cost is 0 base, escalating +1 Tempo per cast this encounter (per card instance)**. First cast: free. Second cast: ≥1T. Third cast: ≥2T. Etc. Adds 1 ammo to this location's stockpile per cast. Teaches:
+Make a token copy of something strong, then play the rest of the encounter around *not* casting it while clearing every other token out of your deck (Tome Golem rewards the clearing; Notebook/Spellbook work against it). In a hard fight the choice is: cast the strong token now as a one-shot, or hold it — and maybe lose the run — for the shot at a real copy.
 
-- Actions exist, cost stat-presence, generate consumable resources (ammo).
-- *Escalating cost* as a new mechanic class — cards can become harder to play the more you've used them. Self-balancing against infinite-ammo loops.
-- Per-instance escalation: two Forage cards in a deck track separately. Each Forage represents *that particular forager's* depletion of the local environment. Adding more Foragers via rewards extends the cheap-cast runway.
-- Encounter-scoped reset: the counter clears at encounter end. Each new encounter, the wilderness is fresh.
+### Retired Blue concepts
 
-Flavor: scavenging makeshift ammo from the natural environment. First time, easy pickings. Second time, slimmer. By the fourth time, you've combed the area — finding more requires real Tempo presence (speed, reach, patience to keep looking).
+Superseded by the cards above (don't port): Magus Apprentice (→ Scholar), Keeper of the Flame / Font as flip-up golem spawners (→ Flame / Font Keeper), Fire / Water Golem and Pyroblast tokens (→ Elementals, Fireball), Magus of Echoes (→ Historian), old Tome Golem "leftmost action to top of deck" (→ Librarian), old Mana Rock 2D same-row, old Spellbook (3 pages, copy opposing actions), Forbidden Library, Archeological Expedition, old Archive (discard → graveyard), Adept / Sage / Archmage vanilla bodies.
 
-### Want web (Green)
-
-- Rebel Scout → opens both Force and Tempo gates economically.
-- Pathfinder → enables Outrider's Tempo gate, enables Forage; also re-positions in combat.
-- Rebel Skirmisher → ramps Force without redundant Tempo.
-- Rebel Slinger → wants Forage + back-row positioning to fire.
-- Rebel Outrider → wants Force *and* Tempo presence — the compound gate ties the pool together.
-- Forage → first cast is free anywhere; later casts want Tempo presence (escalating). Enables Slinger to fire; running multiple Forages stacks ammo cheaply early but each card escalates independently.
-
-### Open questions on Green
-
-- **What is "an adjacent slot in this location"?** A 2x2 grid has each slot adjacent to 2 others (front-row slots adjacent to their own back-row slot + the other front-row slot; same for back row). Pathfinder can move to any of those if the destination is empty. Is this the right rule? Alternative: only same-row movement, or only column-flip (front <-> back). Movement geometry needs pinning down at engine-implementation time.
-- **Does Slinger need ammo at *start of combat* or at *moment of attack*?** If start-of-combat, Forage played the same turn fires the same combat. If moment-of-attack, Forage in main feeds Slinger's combat. The latter is more flexible; the former is simpler. Engineering call.
-- **Forage cost was reframed as escalating per-cast.** First cast 0, each subsequent cast +1T required. This replaces the "≥1T flat" earlier draft. See escalating-cost note in mechanics reference. **Engine implication:** per-card-instance state tracking is new — each card needs a `castsThisEncounter` counter that resets at encounter end and persists through deck → hand → discard → deck cycles within an encounter.
-
----
-
-## Blue starter pool — fragile engine, study, payoff spell
-
-**Per-color flavor effect:** the **history-tracking Insight engine** — Magus Apprentice generates Insight per action played this turn. Study draws (and counts as an action). Spark fires once Insight is high enough.
-
-**Story:** *the apprentice studies, then casts.* Blue's deck cannot fire spells round 1 — the Apprentice's Insight printing depends on actions played *this turn*. Round 1: place the Apprentice (a fragile body). Round 2: cast Study (draws a card, counts as 1 action), Apprentice prints 1 Insight, you can cast Spark for 1 damage *if* you've drawn it. Round 3+: chain studies, build deeper Insight, fire bigger.
-
-The whole deck routes through *protecting the fragile Apprentice* while she ramps Insight by counting actions. Without the Apprentice, no Insight, no Spark. Without Study, the Apprentice prints zero Insight. Without Spark, Study just thins for nothing meaningful. **The three cards form a single mechanism.**
-
-The trio:
-- **Magus Apprentice** prints *zero* base Insight. Text: *"+1 Insight here for each action you've played this turn."* Fragile body (1 Durability), zero combat presence.
-- **Study** is a free action. Text: *"Draw 1."* The act of casting Study *is* an action — it counts toward Apprentice's Insight by virtue of card type, not explicit hand-off.
-- **Spark (starter)** is the payoff. ≥1 Insight cost. Text: *"Deal 1 damage here."* The starter version of Spark prints 1 damage, not 2 (the reward-tier version is the upgrade).
-
-Tribal vocabulary: **Apprentice / Adept / Sage** for the arcane-academia mage progression. **Magus** as the Apprentice's tribe (their school of magic). Off-pattern: **Scribe** (a librarian / record-keeper, not a Magus practitioner) or other non-Magus naming for the off-tribe card.
-
-**System variety:** 4 creatures + 2 actions.
-
-| # | Name | Type | Cost | F | T | D | Effect | Status |
-|---|---|---|---|---|---|---|---|---|
-| B1 | Magus Apprentice | creature | 0 | 0 | 0 | 1 | "+1 Insight here for each action played from your side this turn." | proposed |
-| B2 | Adept Mage | creature | 0 | 1 | 0 | 2 | — | proposed |
-| B3 | Study | action | 0 | — | — | — | "Draw 1." | proposed |
-| B4 | Spark (starter) | action | ≥1 Insight | — | — | — | "Deal 1 damage here." | proposed |
-| B5 | Sage Mage | creature | ≥1F | 2 | 0 | 2 | — | proposed |
-| B6 | Archmage | creature | ≥2F | 2 | 0 | 3 | — | proposed |
-
-### Card-by-card rationale
-
-**B1 Magus Apprentice** — *the Insight engine*. Free, 0 Force, 0 Tempo, **1 Durability**. Fragile by design — Apprentice is the deck's *load-bearing creature* and *also its most vulnerable*. One hit kills her. The whole deck routes through protecting her.
-
-**Effect:** *"+1 Insight here for each action you have played this turn."* The Insight is generated *passively* by counting actions — no explicit hand-off needed. Cast Study? Apprentice prints 1 Insight. Cast Study again? Apprentice prints 2. Cast Spark? Apprentice prints 3 *for that resolve* (counting the Spark itself? Probably *no* — actions counted are those *resolved before* the current action).
-
-**The history-tracking nature** — Apprentice's stat printing changes based on actions you've played this turn. This is the *output* version of the same history-tracking class as Forage (which is *input*). Same mechanic class, opposite direction. See escalating-cost / history-tracking note in DECISIONS.md.
-
-**B2 Adept Mage** — second free creature. 1 Force, 0 Tempo, 2 Durability. Force-printer recruit. **Stands in front of Apprentice** to absorb hits. The Adept Mage's combat role is *protecting the engine*, not winning combat. Tribal: Magus order, junior journeyman.
-
-**B3 Study** — *the cycler*. Free action, "Draw 1." The teach: actions *exist as a card type*, can be cast freely, and *count toward Apprentice's Insight* by virtue of *being an action* (not because Study explicitly hands off Insight).
-
-**Narrowness:** Study does *one* thing — draws a card. It does not print Insight. The Insight comes from Apprentice counting Study as an action. Splitting the draw and the Insight printing across two cards is the **narrow-cards-need-each-other** principle in action.
-
-**Discard cycle:** Study resolves to discard, reshuffles when deck empties. Multiple casts of Study per turn are possible (action slot must be free; the card-type-as-axis principle says one action can be cast each turn the slot is empty). Each cast counts as one action for Apprentice.
-
-**B4 Spark (starter)** — *the payoff*. ≥1 Insight cost. Deal 1 damage here.
-
-The starter Spark is **strictly weaker than the reward-tier Spark** (which deals 2 damage). The reward upgrade is *graduating from apprentice's spark to the real spark* — the deck's narrative arc continues in the reward pool.
-
-**Per damage fall-through rule:** Spark deals 1 damage to a random enemy creature here, OR to the opposing summoner if no enemy creatures here. Card text just says *"deal 1 damage here"* — the fall-through is implicit.
-
-**B5 Sage Mage** — first creature ramp. ≥1F gate, 2 Force, 2 Durability, no text. Workhorse stat-printer; stands in front of the Apprentice. Tribal: Magus order, mid-rank.
-
-**B6 Archmage** — second creature ramp. ≥2F gate, 2 Force, 0 Tempo, **3 Durability**. The pool's most durable creature. Tribal: Magus order, senior. Combined with Adept and Sage (also Magus) you have three Magus creatures plus the Apprentice — four bodies that protect the apprentice in shifting positions.
-
-### Want web (Blue)
-
-- Magus Apprentice → wants actions cast each turn (Study, Spark) to generate Insight.
-- Adept Mage → wants to be in front of Apprentice (defensive role).
-- Study → wants to be cast (free, always-castable); each cast feeds Apprentice's count.
-- Spark → wants Apprentice alive and 1+ actions already played this turn.
-- Sage Mage → wants ≥1F on board (Adept or Apprentice — wait, Apprentice is 0 Force; only Adept ramps).
-- Archmage → wants 2+ Force on board (Adept + Sage, or Adept + new free recruit).
-
-The trio is **Apprentice + Study + Spark**. Without any one of them, the deck's whole arc breaks. The remaining 3 (Adept, Sage, Archmage) are *protectors and Force economy* — they exist to keep the Apprentice alive long enough to cast Spark.
-
-### Past-targeting cards (Magus of Echoes)
-
-The prototype Blue pool was extended in 2026-05-22 with **Magus of Echoes (b10)** — a creature that prints a Past-targeting flip-up trigger. Echoes makes The Past (see DESIGN.md *The Past, the Future, and the Present*) a real, played-with resource in the slice rather than a deferred mechanic.
-
-- **Magus of Echoes:** 1F / 0T / 1D creature; cost ≥2 Insight. Flip-up: add a token copy of a *random* action from the Past to your discard. Per Pillar 10, the entry is picked at random from legal Past entries; no resolve-time targeting.
-- **What it teaches the player.** The Past is a shared resource — Echoes can copy your own Study or an AI's Spark. Building a Past, and noticing what the opponent put in it, becomes a play pattern. Echoes is the *cheap* Past-form (token copy to discard); a future premium printing will use the **Recall** keyword to trigger Past actions directly without paying their costs.
-- **Cost shape:** front-loaded (typical Blue). The Echoes mage is fragile (1 Durability) — kill it before it flips up and the copy fizzles.
-- **Why this is the right entry point for Past mechanics.** Token-copy-to-discard means the copy still has to be played normally — the opponent has a turn to react, and the copied action still has its own cost-gating. That bounds the power level appropriately for a starter-adjacent printing.
-
-### Open questions on Blue
-
-- **Is the Apprentice at 1 Durability too fragile?** Yes, by design. A Black Hexer kills her in one hit. Red Brawler kills her in one hit. The deck's whole strategic shape is *protecting her*. Defensive creatures (Adept Mage in front) are the answer. If 1 Durability feels too punishing, can be tuned to 2 — but then the protect-her tension flattens.
-- **Does Spark count as an action when it resolves, contributing to its own Insight cost?** *No* — actions counted are those *resolved before* the current action. So Spark itself doesn't bootstrap its own cost. The deck needs Study (or another action) cast first, then Spark can fire on the count of *prior* actions.
-- **Engine implication:** Apprentice needs an `actionsPlayedThisTurn` counter per side per turn that resets on cleanup. The Apprentice's stat-printing is computed dynamically based on this counter. New state shape.
-- **Worry remains: Blue starter is the weakest combat pool.** Force values 0/1/2/2/2/0 — no big damage. Blue's reward pool compensates with damage spells (Spark 2-damage, Heralding Spark, etc.). Starter Blue is genuinely weak in combat by design — the deck wins by *casting Spark across multiple turns*, not by stat-pressure.
-- **Two actions in starter (Study + Spark) is more than other colors.** Acceptable because Blue is *the action color*. Action density in starter is on-flavor.
-- **Initiate Scribe (the off-pattern card from earlier draft) is dropped.** Replaced by tighter trio. Future expansion of Blue starter could re-add a Scribe-type card; for now the 6-card pool is clean without it.
+Parked (possible reward tier, not decided): Counterspell, action-disperse, Suppress / peek on the Future bar, reward Spark (2 damage), Heralding Spark, Mirror Image, Intellect keyword, golem-as-vehicle.
 
 ---
-
-## Blue reward pool — first batch (the three action-acquisition vectors)
-
-The first batch of Blue reward-tier cards spans the **three action-acquisition vectors** (see DESIGN.md → *Blue's three action-acquisition vectors*): equipment, structure, and persistent action. Together they give Blue real deck-growth paths beyond the encounter-only research-token model.
-
-All three express the same Blue verb — **copy, never steal** — with distinct conditions, scope, destinations, and timings.
-
-**System variety:** 1 equipment + 1 structure + 1 persistent action.
-
-| # | Name | Type | Cost | F | T | D | Effect | Status |
-|---|---|---|---|---|---|---|---|---|
-| BR1 | Spellbook | equipment | ≥2I | — | — | — | "3 pages. Equip. When an opposing action resolves at this location, this loses 1 page; a copy of that action enters your discard pile. When pages reach 0, this is destroyed." | proposed |
-| BR2 | Forbidden Library | structure | ≥3I | 0 | 0 | — | "When the next opposing action resolves at this location, copy it to your hand. Then this is destroyed." | proposed |
-| BR3 | Archeological Expedition | action | ≥2I | — | — | — | "Add a copy of an action in the other side's graveyard to your graveyard." | proposed |
-| BR4 | Archive | action | ≥1I | — | — | — | "Move an action in the other side's discard pile to their graveyard." | proposed |
-
-### Card-by-card rationale
-
-**BR1 Spellbook** — Blue's *ongoing study* equipment. ≥2 Insight gates it to Insight-rich locations (Blue's mage-heavy boards). Once equipped to a creature on your side, every opposing action that resolves at the wielder's location burns 1 of 3 pages and adds a token copy to your discard pile (cycles back into your deck via reshuffle).
-
-The wielder is the load-bearing defense — kill the wielder, equipment goes to junkyard. Spellbook is an *infrastructure investment that demands protection*. Cross-color synergies light up: White Bodyswap to put a tank in front of the wielder, Green stealth to skip combat, Red walls defending the wielder's column. Blue alone struggles to defend Spellbook; Blue + a defensive splash is the natural shape.
-
-Wielder mobility: when the wielder moves (Shove, Disperse, Bodyswap), Spellbook moves with them; "this location" tracks wherever the wielder now is. The book is *carried*, not pinned.
-
-Theme: a scribe's notebook. The wielder observes enemy spells, rips a page, inscribes the spell. One page = one copy.
-
-**BR2 Forbidden Library** — Blue's *single big play* structure. ≥3 Insight is premium-tier (matches Counterspell). One-shot: copies the *next* opposing action resolving at this location to your *hand* (immediate use this encounter, distinct from Spellbook's discard destination), then destroys itself.
-
-The hand destination is the lever that justifies the premium cost. Spellbook copies into discard (cycles back later); Library copies into hand (castable right now). Use case: drop Library when an enemy persistent action is about to resolve here (Prayer, Curse, Counterspell), copy into hand, cast the copied action next turn for double-value.
-
-No wielder defending it; vulnerable to standard structure-removal.
-
-Theme: a forbidden book, opened once, the secret out. Protection breaks; library destroys itself.
-
-*Flagged for revisit:* the underlying "copy enemy action resolving here" verb overlaps Spellbook. The hand-destination is a real differentiator but worth iterating in a future pass on whether the variety is sharp enough at the gameplay level.
-
-**BR3 Archeological Expedition** — Blue's deck-acquisition action. One-shot: copies an action from the other side's graveyard into your graveyard. Random target per Pillar 10. Copy joins your deck for next encounter via graveyard reshuffle at encounter end — not an in-encounter weapon, a long-game deck-building tool.
-
-Setup-required: the other side has to have an action in their graveyard. Counterspell is the natural setup tool (sends countered actions to graveyard); Archive (BR4) is the dedicated setup tool — it moves opposing actions from discard to graveyard, *not for the effect, for the relocation*.
-
-Theme: an archeological dig. What's already buried can be unearthed.
-
-**BR4 Archive** — Blue disruption. Moves a random action from the other side's discard pile to their graveyard. Doesn't counter the effect (the action already resolved); it removes the card from the *cycling* loop. Discard pile reshuffles into deck on deck-empty; graveyard does not. So Archive ensures the targeted action is locked out of the rest of the encounter.
-
-Pairs with Archeological Expedition — Archive fills the other side's graveyard, Expedition mines it. Each works alone: Archive is pure disruption, Expedition copies whatever the other side has graveyard'd through other means (Counterspell, etc.).
-
-Theme: scholarly Blue's quiet sabotage — misfile the page so it can't be found again.
-
-### Want web (Blue reward tier)
-
-- Spellbook → wants high-Insight wielder (Blue mage), defensive splash to protect the wielder, locations the opponent must commit actions at.
-- Forbidden Library → wants enemy persistent actions about to resolve here, hand-played follow-up next turn.
-- Archeological Expedition → wants opponent forced to resolve high-value actions at this location; counter-play against opponent's low-value-baiting tactics.
-- All three → benefit from cross-location pressure (forcing the opponent to resolve actions at locations the player can't avoid).
-
-### Open questions on Blue reward pool
-
-- **Spellbook page count.** 3 working assumption. Tunable in playtest.
-- **Forbidden Library similarity to Spellbook.** Flagged for revisit; verb overlaps and hand-destination may not be enough variety. May redesign trigger or effect in a future pass.
-- **Archeological Expedition trigger window.** End of cleanup (one check per turn). May tune to "end of any phase where an action resolved" if cleanup-only feels too telegraphed.
-- **Persistent actions and Expedition's trigger.** A Prayer/Curse that ticks once but stays in slot — does that count as "an action resolved here this turn"? Working assumption: no, only fully-resolved-and-leaving-play actions count.
-- **Cost scaling.** Spellbook ≥2I (premium-but-accessible); Library ≥3I (premium, matches Counterspell); Expedition ≥2I. Library is the most expensive reflecting its better destination (hand).
-
----
-
 ## White starter pool — patience, marks, and self-sacrifice
 
 **Per-color flavor effect:** healing / restoration with positional targeting *and* the **mark** mechanic (Wayshrine bestows divine attention on a chosen creature).
@@ -897,9 +674,9 @@ This is Pillar 10 (no on-resolve targeting; setup is the strategic skill) at the
 
 | Color | Starter | Reward | Status |
 |---|---|---|---|
-| Red | 6 (R1-R6) | 6 (RR1-RR6) — slice scope | proposed; could add vehicle/token-spawner before freeze, or call it complete |
-| Green | 6 (G1-G6) | — | proposed; held for post-slice |
-| Blue | 6 (B1-B6) | — | proposed; held for post-slice |
+| Red | 14 singleton starter (2026-11-21 rewrite; 2 goblins TBD, Rally redesign) | — | agreed |
+| Green | 14 singleton starter (2026-11-26 rewrite) | — | agreed |
+| Blue | pool of 17 + 4 tokens (2026-11-21 rewrite) | — | agreed; starter cut (12–16) not yet chosen |
 | White | 6 (W1-W6) | — | proposed; held for post-slice |
 | Black | 6 (K1-K6) | — | proposed; held for post-slice |
 

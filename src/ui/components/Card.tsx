@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import { getCardDef } from "../../engine/cards.ts";
 import { effectiveStat } from "../../engine/stats.ts";
 import { findCardLocation } from "../../engine/presence.ts";
+import { maxDurability } from "../../engine/bleed.ts";
 import { getState } from "../../store/actions.ts";
 import type { CardInstance, CostRequirement } from "../../engine/types.ts";
 
@@ -57,7 +58,12 @@ function CardStats({ card }: { card: CardInstance }) {
       )}
       {card.durability != null && def.durability != null && (
         <span style={{ color: "#4a8aef" }}>
-          {card.durability}/{def.durability} D
+          {card.durability}/{maxDurability(card) ?? def.durability} D
+        </span>
+      )}
+      {(card.bleed ?? 0) > 0 && (
+        <span style={{ color: "#d0405a" }} title={`Bleed ${card.bleed}: max Durability -${card.bleed}`}>
+          ✚{card.bleed} bleed
         </span>
       )}
       {(tempo !== 0 || (def.tempo ?? 0) !== 0) && (

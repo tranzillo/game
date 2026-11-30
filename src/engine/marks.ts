@@ -82,6 +82,7 @@ export function exileFromMarks(state: GameState, card: CardInstance): void {
  * - Trash: idempotent — removing from trash means filtering trash.
  * - Pending: splice from pending creatures/structures/actions.
  * - PendingEquipment: splice from the host's pending equipment array.
+ * - FaceDownEquipment: clear card.equipCommit.
  * - AttachedTo: the caller should have already called detachEquipment; this branch is a no-op.
  */
 export function removeCardFromContainer(
@@ -158,6 +159,10 @@ export function removeCardFromContainer(
       if (!arr) return;
       const idx = arr.indexOf(card.instId);
       if (idx !== -1) arr.splice(idx, 1);
+      return;
+    }
+    case "faceDownEquipment": {
+      delete card.equipCommit;
       return;
     }
     case "attachedTo": {

@@ -18,6 +18,8 @@
 import { getCardDef } from "./cards.ts";
 import { fireLocationTextBoundary, fireLocationTextFlipUp } from "./location-text.ts";
 import { positionsOf } from "./profile.ts";
+import { slotsOfKind } from "./state.ts";
+import { connectedNodeIds } from "./connected.ts";
 import type {
   CardInstance,
   GameState,
@@ -188,7 +190,7 @@ export function _resetPresentHandlers(): void {
 
 /**
  * Fire all matching onPresent subscriptions across the board for the given present event.
- * Iterates face-up creatures and structures on the board (face-down cards are inert per the
+ * Iterates face-up creatures, structures and lingering actions on the board (face-down cards are inert per the
  * unified face-down rule and don't trigger subscriptions).
  *
  * Called from the chip-flip-up moment in the orchestrator, AFTER fireFlipUpTrigger so the
@@ -203,10 +205,10 @@ export function firePresentSubscribers(state: GameState, event: PresentEvent): v
     if (!ns) continue;
     for (const side of ["player", "ai"] as const) {
       const sideSlots = ns.sideSlots[side];
-      for (const kind of ["creatures", "structures"] as const) {
-        const slotMap = kind === "creatures" ? sideSlots.creatures : sideSlots.structures;
+      // Action slots too: a lingering action is face-up in play and can watch (Tame Beast).
+      for (const profileKind of ["creature", "structure", "action"] as const) {
+        const slotMap = slotsOfKind(sideSlots, profileKind);
         const seen = new Set<number>();
-        const profileKind = kind === "creatures" ? "creature" : "structure";
         for (const pos of positionsOf(ns.profile, profileKind)) {
           const instId = slotMap[pos];
           if (instId == null) continue;
@@ -234,6 +236,34 @@ export function firePresentSubscribers(state: GameState, event: PresentEvent): v
       }
     }
   }
+
+  // Connected structures OUTSIDE the encounter's locations (on the traveled path) also hear the
+  // event — but only through "connected"-scoped subscriptions. Structures on encounter
+  // locations were already walked above.
+  for (const side of ["player", "ai"] as const) {
+    for (const nodeId of connectedNodeIds(state, side)) {
+      if (state.currentEncounter.locationNodeIds.includes(nodeId)) continue;
+      const ns = state.world.nodeState[nodeId];
+      if (!ns) continue;
+      const seen = new Set<number>();
+      for (const pos of positionsOf(ns.profile, "structure")) {
+        const instId = ns.sideSlots[side].structures[pos];
+        if (instId == null || seen.has(instId)) continue;
+        seen.add(instId);
+        const card = state.cards[instId];
+        if (!card || !card.revealed) continue;
+        const def = getCardDef(card.defKey);
+        for (const subscription of def.onPresent ?? []) {
+          if (subscription.scope !== "connected") continue;
+          if (!matchesScope(subscription, side, nodeId, event)) continue;
+          if (!matchesFilter(subscription, card, event)) continue;
+          const handler = getPresentHandler(subscription.handler);
+          if (!handler) continue;
+          handler({ state, subscriber: card, subscriberSide: side, subscriberLoc: nodeId, event });
+        }
+      }
+    }
+  }
 }
 
 function matchesScope(
@@ -251,6 +281,9 @@ function matchesScope(
       return event.side !== subscriberSide;
     case "anywhere":
       return true;
+    case "connected":
+      // The walk only reaches connected structures; the side must match ("your side").
+      return event.side === subscriberSide;
   }
 }
 

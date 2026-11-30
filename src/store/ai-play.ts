@@ -8,6 +8,7 @@
 import { aiPickBestPlay } from "../engine/ai.ts";
 import { getCardDef } from "../engine/cards.ts";
 import { emitFutureChip } from "../engine/timeline.ts";
+import { commitEquipmentFaceDown } from "../engine/equipment-commit.ts";
 import type { GameState, TimelineChip } from "../engine/types.ts";
 
 const AI_SAFETY_CAP = 64; // backstop against a scorer bug looping forever
@@ -28,7 +29,14 @@ export function aiCommitMainPlays(state: GameState): number {
   while (safety-- > 0) {
     const best = aiPickBestPlay(state);
     if (!best) break;
-    commitAiCardFaceDown(state, best.card.instId, best.loc, best.kind, best.pos);
+    if (best.kind === "equipment") {
+      // Equipment goes on a host, not a slot (§29).
+      const handIdx = enc.aiSide.hand.indexOf(best.card.instId);
+      if (handIdx !== -1) enc.aiSide.hand.splice(handIdx, 1);
+      commitEquipmentFaceDown(state, best.card, "ai", best.loc, best.hostInstId);
+    } else {
+      commitAiCardFaceDown(state, best.card.instId, best.loc, best.kind, best.pos);
+    }
     committed++;
   }
   return committed;

@@ -28,7 +28,9 @@
 import { registerCardDef } from "../engine/cards.ts";
 import {
   registerFlipUpHandler,
+  registerPresentHandler,
 } from "../engine/triggers.ts";
+import { emit } from "../engine/events.ts";
 import { applyBuff } from "../engine/buffs.ts";
 import { applyDamage } from "../engine/damage.ts";
 import { behind, frontRowPositions } from "../engine/profile.ts";
@@ -89,21 +91,21 @@ export function registerRedContent(): void {
     attackPatterns: [{ kind: "default" }],
   });
 
-  // r5 — Ogre Pit-Fighter. 1F/4D. +2 Force here while no other creature on your side is here.
+  // r5 — Ogre Pit-Fighter. 1F/4D, requires 2F. +2 Force here while no other creature on your side is here.
   registerCardDef({
     defKey: "r5",
     name: "Ogre Pit-Fighter",
     type: "creature",
     tribe: "ogre",
     text: "+2 Force here while no other creature on your side is here.",
-    costs: [{ kind: "absolute", stat: "force", amount: 1 }],
+    costs: [{ kind: "absolute", stat: "force", amount: 2 }],
     force: 1,
     durability: 4,
     pitFighterWhileAlone: true,
     attackPatterns: [{ kind: "default" }],
   });
 
-  // r8 — Goblin Berserker. 1F/3D. Enraged: +1F this turn per damage taken this turn. The
+  // r8 — Goblin Berserker. 1F/2D, free. Enraged: +1F this turn per damage taken this turn. The
   // `enraged` def flag is read by the conditional-buff system (or applied via the damage path
   // adding a turn-buff when an enraged creature takes damage).
   // For Phase M.1, the engine flag is the surface; the per-damage application is wired below
@@ -116,29 +118,29 @@ export function registerRedContent(): void {
     type: "creature",
     tribe: "goblin",
     text: "Enraged: gains +1 Force this turn each time it takes damage this turn.",
-    costs: [{ kind: "absolute", stat: "force", amount: 1 }],
+    costs: [],
     force: 1,
-    durability: 3,
+    durability: 2,
     enraged: true,
     attackPatterns: [{ kind: "default" }],
   });
 
-  // r6 — Goblin Recruiter. 1F/2D goblin. On flip-up: if alone on side here, fire Recruit.
-  // Phase M.2c — reuses the recruitConversion handler.
+  // r6 — Goblin Recruiter. 1F/2D goblin. On flip-up: recruit (alone condition removed
+  // 2026-11-21). Reuses the recruitConversion handler.
   registerCardDef({
     defKey: "r6",
     name: "Goblin Recruiter",
     type: "creature",
     tribe: "goblin",
-    text: "On flip-up: if alone on your side here, recruit.",
+    text: "On flip-up: recruit.",
     costs: [],
     force: 1,
     durability: 2,
-    onFlipUp: "recruiterAloneRecruit",
+    onFlipUp: "recruitConversion",
     attackPatterns: [{ kind: "default" }],
   });
 
-  // r7 — Goblin Bully. 1F/2D. On flip-up: push the creature directly across this from front to
+  // r7 — Goblin Bully. 1F/2D, free. On flip-up: push the creature directly across this from front to
   // back row. Programmatic move via movement primitive (bypasses per-turn move counter — forced).
   // Phase M.2d.
   registerCardDef({
@@ -147,24 +149,24 @@ export function registerRedContent(): void {
     type: "creature",
     tribe: "goblin",
     text: "On flip-up: push the creature across from this from front to back.",
-    costs: [{ kind: "absolute", stat: "force", amount: 1 }],
+    costs: [],
     force: 1,
     durability: 2,
     onFlipUp: "bullyPush",
     attackPatterns: [{ kind: "default" }],
   });
 
-  // r9 — Ogre Challenger. 1F/3D. provocationChallenger: +1F per opposing creature here;
-  // opposing creatures here gain +1F.
+  // r9 — Ogre Challenger. 1F/4D. provocationChallenger: +1F per opposing creature here.
+  // (The reverse-buff to opposing creatures was dropped 2026-11-21.)
   registerCardDef({
     defKey: "r9",
     name: "Ogre Challenger",
     type: "creature",
     tribe: "ogre",
-    text: "+1 Force per creature on the other side here. Creatures on the other side here gain +1 Force.",
+    text: "+1 Force per creature on the other side here.",
     costs: [{ kind: "absolute", stat: "force", amount: 2 }],
     force: 1,
-    durability: 3,
+    durability: 4,
     provocationChallenger: true,
     attackPatterns: [{ kind: "default" }],
   });
@@ -188,7 +190,7 @@ export function registerRedContent(): void {
     defKey: "r12",
     name: "Goblin Bombardment",
     type: "action",
-    text: "Sacrifice a goblin on your side here. Deal damage equal to your Force here.",
+    text: "Sacrifice a goblin on your side here. Deal damage equal to your Force here to a creature on the other side here.",
     costs: [{ kind: "absolute", stat: "force", amount: 1 }],
     onFlipUp: "goblinBombardment",
   });
@@ -255,7 +257,65 @@ export function registerRedContent(): void {
     grantsAttackPatterns: [{ kind: "pierce", value: 1 }],
   });
 
+  // r15 — Goblin Scavenger. 1F/2D goblin, free. Red's equipment acquisition (CARD_DESIGN *Red
+  // pool*): on flip-up, swap a random card in your junkyard with a random card in this
+  // location's junkyard. Fizzles if either is empty.
+  registerCardDef({
+    defKey: "r15",
+    name: "Goblin Scavenger",
+    type: "creature",
+    tribe: "goblin",
+    text: "On flip-up: swap a card in your junkyard with a card in the junkyard here.",
+    costs: [],
+    force: 1,
+    durability: 2,
+    onFlipUp: "scavengerSwap",
+    attackPatterns: [{ kind: "default" }],
+  });
+
+  // r16 — Training Grounds. Structure, 1F. Red's run-building structure: a real structure that
+  // stays on the map. While connected (on an encounter location or along your traveled path),
+  // each creature on your side that flips up gains +1 Force until end of turn. Grounds stack.
+  registerCardDef({
+    defKey: "r16",
+    name: "Training Grounds",
+    type: "structure",
+    text: "Creatures on your side gain 1 Force when they flip up at a connected location, until the end of turn.",
+    costs: [{ kind: "absolute", stat: "force", amount: 1 }],
+    onPresent: [
+      { scope: "connected", filter: { cardType: "creature" }, handler: "trainingGroundsDrill" },
+    ],
+  });
+
   // ---------- Handlers ----------
+
+  // scavengerSwap — Goblin Scavenger. Both picks are random and made before either card moves,
+  // so you never take back the card you just gave. The given card stays in the location's
+  // junkyard (location piles never reshuffle); the taken card sits in your junkyard and joins
+  // your deck at encounter end. Its origin stays as created (origin is immutable provenance).
+  registerFlipUpHandler("scavengerSwap", (ctx) => {
+    const enc = ctx.state.currentEncounter;
+    if (!enc) return;
+    const sideState = ctx.side === "player" ? enc.playerSide : enc.aiSide;
+    const ns = ctx.state.world.nodeState[ctx.loc];
+    if (!sideState || !ns) return;
+    const mine = sideState.junkyard;
+    const here = ns.locationPiles.junkyard;
+    if (mine.length === 0 || here.length === 0) return; // fizzle
+
+    const give = mine[Math.floor(Math.random() * mine.length)]!;
+    const take = here[Math.floor(Math.random() * here.length)]!;
+    mine.splice(mine.indexOf(give), 1);
+    here.splice(here.indexOf(take), 1);
+    here.push(give);
+    mine.push(take);
+    emit(ctx.state, "scavenge", { side: ctx.side, loc: ctx.loc, gave: give, took: take });
+  });
+
+  // trainingGroundsDrill — Training Grounds: +1 Force this turn to the creature that flipped up.
+  registerPresentHandler("trainingGroundsDrill", (ctx) => {
+    applyBuff(ctx.state, ctx.event.card, { stat: "force", amount: 1, scope: "turn" });
+  });
 
   // loneChampionBrawler — on flip-up, if this card is the only creature on its side at this
   // location, apply +1 Force this-turn-buff to itself.
@@ -331,12 +391,6 @@ export function registerRedContent(): void {
     queueResolutionBeat(280, () => runRecruit(ctx.state, ctx.side, ctx.loc));
   });
 
-  // recruiterAloneRecruit — r6 Goblin Recruiter. On flip-up: if alone on side here, run recruit.
-  registerFlipUpHandler("recruiterAloneRecruit", (ctx) => {
-    if (countCreaturesOnSide(ctx) !== 1) return; // not alone
-    queueResolutionBeat(280, () => runRecruit(ctx.state, ctx.side, ctx.loc));
-  });
-
   // goblinBombardment — r12. Sacrifice a goblin on your side here, then deal damage equal to
   // your Force here. Damage uses the universal damage rule (Pillar 10 random pick from enemies
   // at this loc; fall-through to summoner if none). The sacrifice happens FIRST so the goblin's
@@ -385,7 +439,10 @@ export function registerRedContent(): void {
   // (same column). Fizzles if (a) no creature across in front row, (b) back-row destination is
   // occupied. Forced move — bypasses the per-turn move counter (enforceTurnLimit: false).
   registerFlipUpHandler("bullyPush", (ctx) => {
-    queueResolutionBeat(260, () => runBullyPush(ctx.state, ctx.card, ctx.side, ctx.loc));
+    queueResolutionBeat(260, () => {
+      runBullyPush(ctx.state, ctx.card, ctx.side, ctx.loc);
+      queueDeathDrain(); // a push onto a hazard can kill
+    });
   });
 }
 
