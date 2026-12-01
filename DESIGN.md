@@ -1318,6 +1318,15 @@ The Past is also the surface Black attacks: erase-the-past verbs remove specific
 - **Doesn't do:** fast tempo, on-board combat presence, immediate threat.
 - **Win path:** outlasting the AI's deck-thin in attrition; the occasional dramatic Prayer payoff.
 
+#### Faith, luck, and the contrast with Insight (2026-12-01)
+
+- **Faith** is the belief that something outside your perception of reality will influence your reality. The core of Resolve is trust that the faithful will be protected, without any expectation of *how*.
+- **Insight** is the pursuit of a perfect comprehension of reality. Both are the "spell" stats, using actions that look like magic, and this is what distinguishes them.
+- **Insight mages learn lightning from Resolve's miracles.** Parishioners and pilgrims produce literal miracles. Mages witness them, document them (Archive), then imitate them (play copies from the archive). Mechanically, Blue copies the miracle token (the payoff), not the Prayer (the setup).
+- **Luck is thematic, not a mechanic.** It isn't printed odds or dice, and odds are never shown. Luck is the risk built into Resolve's pay-up-front, payoff-later shape: you protect weak creatures while they channel, doing less than nothing (they leave combat), for the chance that the Prayer ever resolves. Asking for help without knowing if anyone will respond is the core of Resolve's big action plays.
+- **No divine presence**, at least not as a starter card. The miracle comes from outside; the faithful are the ones on the board.
+- **Parked, not committed:** a Prayer whose miracle is drawn at random from a set of protective outcomes. It expresses luck, but jumping through hoops for an irrelevant payoff might not be fun.
+
 #### White's cost-shape: deferred and channel-paid
 
 White's signature cost shape is the **opposite of Blue's**. Prayers have **no stat-presence requirement to cast** — you can drop a Prayer into a slot at any location, anytime, with zero board presence. The "cost" is the channel: the printed `pray N` value is paid out gradually by Resolve creatures arriving at (or already present at) the location.
@@ -1852,7 +1861,8 @@ The cut between Quest and Reaction is *agency*: a Quest's resolution condition i
 - **Has a printed `pray N` cost** — the channel-progress counter, initially N.
 - **Each turn, every Resolve-printing creature on the same side at the same location automatically contributes 1 to the prayer's progress** per Resolve point. (e.g., 4 Resolve at the location reduces remaining cost by 4 that turn.) Contribution is automatic; channeling is not a choice.
 - **Has a printed timing trigger** — "on upkeep," "after cleanup," "at end of main." This is *when* the prayer can resolve.
-- **Resolves** when remaining cost reaches 0 *and* the timing trigger fires that turn. On resolve, the prayer's effect happens and the prayer goes to graveyard.
+- **Resolves** when remaining cost reaches 0 *and* the timing trigger fires that turn. *(Updated 2026-12-01, REBUILD §29 *Prayers and miracle tokens*.)* The Prayer is the setup; the payoff is a separate card. When the Prayer leaves play it goes to the discard pile like any action, and a **miracle token** (the big spell payoff) is added face-down to its slot. The token follows the normal rules: it flips in Tempo order at the next flip and resolves. The timing trigger is when the devotion checks occur, and it reads something like "tomorrow at midnight," so a Prayer never pays off the turn it's played (exact wording open).
+- **Praying creatures** have Force and Spite set to 0: they don't attack, aid, retaliate, or forgive in combat. They're completely occupied by their worship.
 - **A creature that took damage this turn does not contribute its Resolve to channeling this turn.** (Damage interrupts channeling — only for the damaged creature, not all Resolve creatures at the location.)
 - **Action-slot occupancy:** the prayer occupies the slot the entire time it is channeling. Other actions cannot be played into that slot.
 - **Multiple prayers at the same location:** if a location has multiple action slots and multiple prayers are channeling, *each* prayer receives the full local Resolve contribution per turn (Resolve is presence, not a consumable).

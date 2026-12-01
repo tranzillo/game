@@ -14,6 +14,30 @@ Format:
 
 ---
 
+## 2026-12-01 — Resolve is faith; luck is the risk of the channel; Prayers pay off through a miracle token
+
+**Decision:**
+1. **Faith** is the belief that something outside your perception of reality will influence your reality. The core of Resolve is trust that the faithful will be protected, without any expectation of how. **Insight** contrasts it: the pursuit of a perfect comprehension of reality. This is the distinction between the two "spell" stats.
+2. **Insight mages learn lightning from Resolve's miracles.** They witness, document (Archive), then imitate (play copies from the archive) the literal miracles produced by Resolve's parishioners and pilgrims.
+3. **Luck is thematic, not a mechanic.** No printed odds, no dice, no visible odds. Luck is the risk built into Resolve's pay-up-front, payoff-later shape: protecting weak creatures while they channel, doing less than nothing, for the chance at a miracle. Asking for help without knowing if anyone will respond is the core of the stat's big action plays.
+4. **No divine presence**, at least not as a starter card.
+5. **The Prayer is always separate from its payoff.** When a Prayer leaves play, it goes to the discard pile like any action and adds a **token action** (the big spell payoff) to its slot. The token enters face-down and follows the same rules as any other card.
+6. **The Prayer's timing trigger** resolves it and puts the token in play; it tells the player when the devotion checks occur. It will say something like "tomorrow at midnight," so a Prayer can't pay off instantly: the devotion check comes at the earliest one turn later. The same timing may always be printed, for simplicity. Exactly how it's expressed is open.
+7. **A praying creature has Force and Spite set to 0.** It doesn't attack, aid, retaliate, or forgive in combat. Praying creatures are completely occupied by their worship.
+8. **Blue copies the payoff, not the setup** (the miracle token, not the Prayer).
+
+**Why:** the user's framing of Resolve's stat identity, distinguishing it from Insight since both use actions that look like spells.
+
+**Alternatives considered:** a Prayer's miracle drawn at random from a set of protective outcomes (Claude's suggestion). It expresses luck, but jumping through hoops for an irrelevant payoff might not be fun. **Parked**, not committed. Showing odds: rejected, luck shouldn't manifest that way.
+
+**Supersedes:** DESIGN *Prayer*: "on resolve, the prayer's effect happens and the prayer goes to graveyard."
+
+**Open:** which creatures count as praying; how "at the earliest one turn later" is expressed in card text.
+
+**Captured in:** REBUILD_PLAN §29 *Prayers and miracle tokens*; DESIGN *Faith, luck, and the contrast with Insight* and *Prayer*.
+
+---
+
 ## 2026-11-29 — Ranged attacks fire from any row
 
 **Decision:** A ranged attack is not limited to the back row. The user (2026-11-29): "never was there a rule that you can't make range attacks from the front. it's just not part of the game, it was never discussed or suggested, it's just something you did silently." A ranged creature attacks from whatever row it is in, if its side has the ammo here. Melee still needs the front row. The Shortbow rule of 2026-11-27 is unchanged: a melee creature holding a Shortbow swings at its printed Force in the front row and shoots with the bow off the front row.

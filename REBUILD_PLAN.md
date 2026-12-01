@@ -1121,6 +1121,19 @@ An action with a duration ("until the end of turn") or a printed timing trigger 
 
 Persistent actions (Quest, Prayer, etc.) sit in their action slot across turns. Their initial flip resolves like any flip — chip drops to past. The action then stays face-up in the slot, watching for its persistence condition. When the condition resolves and the action exits, no new chip is emitted (past entry already recorded the flip).
 
+### Prayers and miracle tokens (2026-12-01)
+
+The user (2026-12-01): "the prayer action is always seperate from the payoff. the template I imagine is when the prayer leave play, it adds a token action to the slot in it's place which is the big spell payoff portion."
+
+- **Two cards.** The Prayer is the setup. When it leaves play, a **token action** (the payoff, the miracle) is added to the slot in its place.
+- **The token enters face-down** and follows the same rules as any other card: it flips in Tempo order at the next flip, gets its own chip and Past entry, resolves, and is torn up like any token.
+- **The Prayer goes to the discard pile**, like any action.
+- **The Prayer's timing trigger** is when it resolves and puts the token in play: when the devotion checks occur. The text will always say something like "tomorrow at midnight," so a Prayer can't be played and pay off instantly. The devotion check comes at the earliest one turn later. Exactly how that's expressed is open; the same timing may always be printed, for simplicity.
+- **Praying creatures leave the combat step.** A praying creature has Force and Spite set to 0. It doesn't attack, aid, retaliate, or forgive in combat: "they are meant to be completely occupied by their worship."
+- **Blue copies the payoff, not the setup.** Copy effects target the miracle token's Past entry, not the Prayer.
+
+Open: exactly which creatures count as praying.
+
 ### Piles by scope
 
 - **Per-side piles** (only exist when the side has a summoner at the location): deck, hand, discard, graveyard, junkyard.
